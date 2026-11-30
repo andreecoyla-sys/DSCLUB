@@ -7,6 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>body { font-family: 'Inter', sans-serif; }</style>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23000000'/><text x='50' y='67' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='48' fill='%23ffffff' text-anchor='middle' letter-spacing='-2'>DS</text></svg>">
 </head>
 <body class="bg-neutral-50 text-neutral-900 min-h-screen pb-20">
 
@@ -80,8 +81,8 @@
                 {% for p in productos %}
                     <div data-name="{{ p.nombre|lower }}" class="admin-product-card bg-white border border-neutral-200 p-4 flex flex-col justify-between gap-4 {% if not p.activo or p.stock == 0 %}opacity-70{% endif %}">
                         <div class="flex gap-4">
-                            <div class="relative w-24 h-28 bg-neutral-100 shrink-0">
-                                <img src="{{ p.imagen.url }}" alt="{{ p.nombre }}" class="w-full h-full object-cover">
+                            <div class="relative w-24 h-28 bg-[#F3F3F3] shrink-0 flex items-center justify-center p-1.5">
+                                <img src="{{ p.imagen.url }}" alt="{{ p.nombre }}" class="w-full h-full object-contain">
                                 {% if p.stock == 0 %}
                                     <span class="absolute bottom-1 inset-x-1 bg-red-600 text-white text-[9px] font-bold uppercase text-center py-0.5">
                                         Agotado
