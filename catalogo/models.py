@@ -1,5 +1,9 @@
+import os
 import re
+from io import BytesIO
+from django.core.files.base import ContentFile
 from django.db import models
+from PIL import Image, ImageOps
 
 
 class Categoria(models.Model):
@@ -58,6 +62,48 @@ class Producto(models.Model):
 
     def lista_tallas(self):
         return [t.strip().upper() for t in self.tallas.split(',') if t.strip()]
+
+    def save(self, *args, **kwargs):
+        imagen_vieja = None
+        es_nueva_imagen = True
+
+        if self.pk:
+            try:
+                anterior = Producto.objects.get(pk=self.pk)
+                if anterior.imagen == self.imagen:
+                    es_nueva_imagen = False
+                else:
+                    imagen_vieja = anterior.imagen
+            except Producto.DoesNotExist:
+                pass
+
+        if self.imagen and es_nueva_imagen:
+            img = Image.open(self.imagen)
+            img = ImageOps.exif_transpose(img)
+
+            if img.mode in ('RGBA', 'P', 'LA'):
+                fondo = Image.new('RGB', img.size, (255, 255, 255))
+                if img.mode == 'P':
+                    img = img.convert('RGBA')
+                fondo.paste(img, mask=img.split()[-1] if 'A' in img.getbands() else None)
+                img = fondo
+            elif img.mode != 'RGB':
+                img = img.convert('RGB')
+
+            img.thumbnail((1000, 1000), Image.Resampling.LANCZOS)
+
+            buffer = BytesIO()
+            img.save(buffer, format='WEBP', quality=82, optimize=True)
+            buffer.seek(0)
+
+            nombre_base = os.path.splitext(os.path.basename(self.imagen.name))[0]
+            nuevo_nombre = f"{nombre_base}.webp"
+            self.imagen.save(nuevo_nombre, ContentFile(buffer.read()), save=False)
+
+        super().save(*args, **kwargs)
+
+        if imagen_vieja and imagen_vieja.name != self.imagen.name:
+            imagen_vieja.delete(save=False)
 
 
 class Pedido(models.Model):
