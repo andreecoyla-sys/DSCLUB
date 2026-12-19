@@ -93,7 +93,7 @@ class Producto(models.Model):
             img.thumbnail((1000, 1000), Image.Resampling.LANCZOS)
 
             buffer = BytesIO()
-            img.save(buffer, format='WEBP', quality=82, optimize=True)
+            img.save(buffer, format='WEBP', quality=82, optimize=True, method=6)
             buffer.seek(0)
 
             nombre_base = os.path.splitext(os.path.basename(self.imagen.name))[0]
@@ -104,6 +104,12 @@ class Producto(models.Model):
 
         if imagen_vieja and imagen_vieja.name != self.imagen.name:
             imagen_vieja.delete(save=False)
+
+    def delete(self, *args, **kwargs):
+        imagen = self.imagen
+        super().delete(*args, **kwargs)
+        if imagen:
+            imagen.delete(save=False)
 
 
 class Pedido(models.Model):
