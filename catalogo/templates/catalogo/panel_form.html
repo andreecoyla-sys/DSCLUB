@@ -12,7 +12,7 @@
 <body class="bg-neutral-50 text-neutral-900 min-h-screen pb-16">
 
     <header class="sticky top-0 z-30 bg-white border-b border-neutral-200">
-        <div class="max-w-2xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
             <a href="{% url 'panel_lista' %}" class="text-xs font-bold uppercase tracking-wider text-neutral-600 hover:text-black flex items-center gap-2">
                 ← Volver al panel
             </a>
@@ -20,12 +20,12 @@
         </div>
     </header>
 
-    <main class="max-w-2xl mx-auto px-4 sm:px-6 pt-8">
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-8">
         <div class="mb-6">
             <h1 class="text-xl font-bold uppercase tracking-tight">
                 {% if producto %}Editar Prenda{% else %}Subir Nueva Prenda{% endif %}
             </h1>
-            <p class="text-xs text-neutral-500 mt-1">Completa los datos y guarda para actualizar el catálogo al instante.</p>
+            <p class="text-xs text-neutral-500 mt-1">Completa los datos y revisa la vista previa en vivo antes de guardar.</p>
         </div>
 
         {% if messages %}
@@ -36,124 +36,170 @@
             </div>
         {% endif %}
 
-        <form method="post" enctype="multipart/form-data" class="bg-white border border-neutral-200 p-5 sm:p-8 space-y-6">
-            {% csrf_token %}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- FORMULARIO -->
+            <form method="post" enctype="multipart/form-data" class="lg:col-span-7 bg-white border border-neutral-200 p-5 sm:p-8 space-y-6">
+                {% csrf_token %}
 
-            <div>
-                <label class="block text-xs font-bold uppercase tracking-wider mb-2">Foto de la Prenda {% if not producto %}*{% endif %}</label>
-                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                    <div class="w-28 h-36 bg-[#F3F3F3] border border-neutral-200 overflow-hidden shrink-0 flex items-center justify-center p-2">
-                        <img id="preview-img" src="{% if producto and producto.imagen %}{{ producto.imagen.url }}{% endif %}" alt=""
-                            class="w-full h-full object-contain {% if not producto or not producto.imagen %}hidden{% endif %}">
-                        <span id="preview-placeholder" class="text-[11px] text-neutral-400 text-center px-2 {% if producto and producto.imagen %}hidden{% endif %}">Sin foto</span>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider mb-2">Foto de la Prenda {% if not producto %}*{% endif %}</label>
+                    <input type="file" name="imagen" id="imagen-input" accept="image/*" {% if not producto %}required{% endif %}
+                        class="block w-full text-xs text-neutral-600 file:mr-4 file:py-2.5 file:px-4 file:border-0 file:text-xs file:font-bold file:uppercase file:bg-black file:text-white hover:file:bg-neutral-800 cursor-pointer">
+                    <p id="status-foto" class="text-[11px] text-neutral-400 mt-2">La foto se subirá tal cual la selecciones.</p>
+                </div>
+
+                <div>
+                    <label for="nombre" class="block text-xs font-bold uppercase tracking-wider mb-2">Nombre de la Prenda *</label>
+                    <input type="text" id="nombre" name="nombre" required value="{{ producto.nombre|default:'' }}"
+                        placeholder="Ej: Polo Boxy Heavyweight Negro"
+                        class="w-full border border-neutral-300 focus:border-black outline-none px-3.5 py-2.5 text-sm">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="categoria" class="block text-xs font-bold uppercase tracking-wider">Categoría *</label>
+                            <a href="{% url 'panel_categorias' %}" class="text-[11px] underline text-neutral-500 hover:text-black">+ Nueva</a>
+                        </div>
+                        <select id="categoria" name="categoria" class="w-full border border-neutral-300 focus:border-black outline-none px-3.5 py-2.5 text-sm bg-white">
+                            {% for cat in categorias %}
+                                <option value="{{ cat.id }}" {% if producto and producto.categoria_id == cat.id %}selected{% endif %}>{{ cat.nombre }}</option>
+                            {% endfor %}
+                        </select>
                     </div>
-                    <div class="flex-1">
-                        <input type="file" name="imagen" id="imagen-input" accept="image/*" {% if not producto %}required{% endif %}
-                            class="block w-full text-xs text-neutral-600 file:mr-4 file:py-2.5 file:px-4 file:border-0 file:text-xs file:font-bold file:uppercase file:bg-black file:text-white hover:file:bg-neutral-800 cursor-pointer">
 
-                        <p id="status-foto" class="text-[11px] text-neutral-400 mt-2">La foto se subirá tal cual la selecciones.</p>
+                    <div>
+                        <label for="etiqueta" class="block text-xs font-bold uppercase tracking-wider mb-2">Etiqueta en Foto</label>
+                        <select id="etiqueta" name="etiqueta" class="w-full border border-neutral-300 focus:border-black outline-none px-3.5 py-2.5 text-sm bg-white">
+                            {% for val, label in etiquetas %}
+                                <option value="{{ val }}" {% if producto.etiqueta == val %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
                     </div>
                 </div>
-            </div>
 
-            <div>
-                <label for="nombre" class="block text-xs font-bold uppercase tracking-wider mb-2">Nombre de la Prenda *</label>
-                <input type="text" id="nombre" name="nombre" required value="{{ producto.nombre|default:'' }}"
-                    placeholder="Ej: Polo Boxy Heavyweight Negro"
-                    class="w-full border border-neutral-300 focus:border-black outline-none px-3.5 py-2.5 text-sm">
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <label for="categoria" class="block text-xs font-bold uppercase tracking-wider">Categoría *</label>
-                        <a href="{% url 'panel_categorias' %}" class="text-[11px] underline text-neutral-500 hover:text-black">+ Nueva</a>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="precio" class="block text-xs font-bold uppercase tracking-wider mb-2">Precio Actual (S/) *</label>
+                        <input type="number" step="0.01" min="0" id="precio" name="precio" required
+                            value="{% if producto %}{{ producto.precio|stringformat:'f' }}{% endif %}" placeholder="89.00"
+                            class="w-full border border-neutral-300 focus:border-black outline-none px-3.5 py-2.5 text-sm">
                     </div>
-                    <select id="categoria" name="categoria" class="w-full border border-neutral-300 focus:border-black outline-none px-3.5 py-2.5 text-sm bg-white">
-                        {% for cat in categorias %}
-                            <option value="{{ cat.id }}" {% if producto and producto.categoria_id == cat.id %}selected{% endif %}>{{ cat.nombre }}</option>
+
+                    <div>
+                        <label for="precio_anterior" class="block text-xs font-bold uppercase tracking-wider mb-2">Precio Antes (Opcional)</label>
+                        <input type="number" step="0.01" min="0" id="precio_anterior" name="precio_anterior"
+                            value="{% if producto and producto.precio_anterior %}{{ producto.precio_anterior|stringformat:'f' }}{% endif %}" placeholder="Ej: 119.00"
+                            class="w-full border border-neutral-300 focus:border-black outline-none px-3.5 py-2.5 text-sm">
+                        <p class="text-[10px] text-neutral-400 mt-1">Se mostrará tachado como oferta.</p>
+                    </div>
+
+                    <div>
+                        <label for="stock" class="block text-xs font-bold uppercase tracking-wider mb-2">Stock Disponible *</label>
+                        <input type="number" min="0" id="stock" name="stock" required
+                            value="{{ producto.stock|default:'5' }}"
+                            class="w-full border border-neutral-300 focus:border-black outline-none px-3.5 py-2.5 text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider mb-2">Tallas Disponibles</label>
+                    <div class="flex flex-wrap gap-2">
+                        {% for talla in tallas_disponibles %}
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="tallas" value="{{ talla }}" class="peer sr-only"
+                                    {% if talla in tallas_marcadas %}checked{% endif %}>
+                                <span class="inline-block border border-neutral-300 px-3.5 py-2 text-xs font-bold uppercase peer-checked:bg-black peer-checked:text-white peer-checked:border-black transition-colors">
+                                    {{ talla }}
+                                </span>
+                            </label>
                         {% endfor %}
-                    </select>
-                </div>
+                    </div>
 
-                <div>
-                    <label for="etiqueta" class="block text-xs font-bold uppercase tracking-wider mb-2">Etiqueta en Foto</label>
-                    <select id="etiqueta" name="etiqueta" class="w-full border border-neutral-300 focus:border-black outline-none px-3.5 py-2.5 text-sm bg-white">
-                        {% for val, label in etiquetas %}
-                            <option value="{{ val }}" {% if producto.etiqueta == val %}selected{% endif %}>{{ label }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                    <label for="precio" class="block text-xs font-bold uppercase tracking-wider mb-2">Precio Actual (S/) *</label>
-                    <input type="number" step="0.01" min="0" id="precio" name="precio" required
-                        value="{% if producto %}{{ producto.precio|stringformat:'f' }}{% endif %}" placeholder="89.00"
-                        class="w-full border border-neutral-300 focus:border-black outline-none px-3.5 py-2.5 text-sm">
-                </div>
-
-                <div>
-                    <label for="precio_anterior" class="block text-xs font-bold uppercase tracking-wider mb-2">Precio Antes (Opcional)</label>
-                    <input type="number" step="0.01" min="0" id="precio_anterior" name="precio_anterior"
-                        value="{% if producto and producto.precio_anterior %}{{ producto.precio_anterior|stringformat:'f' }}{% endif %}" placeholder="Ej: 119.00"
-                        class="w-full border border-neutral-300 focus:border-black outline-none px-3.5 py-2.5 text-sm">
-                    <p class="text-[10px] text-neutral-400 mt-1">Se mostrará tachado como oferta.</p>
-                </div>
-
-                <div>
-                    <label for="stock" class="block text-xs font-bold uppercase tracking-wider mb-2">Stock Disponible *</label>
-                    <input type="number" min="0" id="stock" name="stock" required
-                        value="{{ producto.stock|default:'5' }}"
-                        class="w-full border border-neutral-300 focus:border-black outline-none px-3.5 py-2.5 text-sm">
-                </div>
-            </div>
-
-            <div>
-                <label class="block text-xs font-bold uppercase tracking-wider mb-2">Tallas Disponibles</label>
-                <div class="flex flex-wrap gap-2">
-                    {% for talla in tallas_disponibles %}
-                        <label class="cursor-pointer">
-                            <input type="checkbox" name="tallas" value="{{ talla }}" class="peer sr-only"
-                                {% if talla in tallas_marcadas %}checked{% endif %}>
-                            <span class="inline-block border border-neutral-300 px-3.5 py-2 text-xs font-bold uppercase peer-checked:bg-black peer-checked:text-white peer-checked:border-black transition-colors">
-                                {{ talla }}
-                            </span>
+                    <div class="mt-3">
+                        <label for="tallas_personalizadas" class="block text-[11px] font-semibold uppercase tracking-wider text-neutral-500 mb-1">
+                            ¿Otra talla distinta? Escríbela aquí (separadas por coma):
                         </label>
-                    {% endfor %}
+                        <input type="text" id="tallas_personalizadas" name="tallas_personalizadas"
+                            value="{{ tallas_personalizadas|default:'' }}"
+                            placeholder="Ej: XXL, 28, 36, 38"
+                            class="w-full border border-neutral-300 focus:border-black outline-none px-3.5 py-2 text-xs uppercase">
+                    </div>
                 </div>
 
-                <div class="mt-3">
-                    <label for="tallas_personalizadas" class="block text-[11px] font-semibold uppercase tracking-wider text-neutral-500 mb-1">
-                        ¿Otra talla distinta? Escríbela aquí (separadas por coma):
-                    </label>
-                    <input type="text" id="tallas_personalizadas" name="tallas_personalizadas"
-                        value="{{ tallas_personalizadas|default:'' }}"
-                        placeholder="Ej: XXL, 28, 36, 38"
-                        class="w-full border border-neutral-300 focus:border-black outline-none px-3.5 py-2 text-xs uppercase">
+                <div>
+                    <label for="descripcion" class="block text-xs font-bold uppercase tracking-wider mb-2">Detalles / Descripción</label>
+                    <textarea id="descripcion" name="descripcion" rows="3" placeholder="Ej: Algodón 100% jersey 24/1, fit oversize."
+                        class="w-full border border-neutral-300 focus:border-black outline-none px-3.5 py-2.5 text-sm">{{ producto.descripcion|default:'' }}</textarea>
                 </div>
-            </div>
 
-            <div>
-                <label for="descripcion" class="block text-xs font-bold uppercase tracking-wider mb-2">Detalles / Descripción</label>
-                <textarea id="descripcion" name="descripcion" rows="3" placeholder="Ej: Algodón 100% jersey 24/1, fit oversize."
-                    class="w-full border border-neutral-300 focus:border-black outline-none px-3.5 py-2.5 text-sm">{{ producto.descripcion|default:'' }}</textarea>
-            </div>
+                <div class="flex items-center gap-2.5 pt-1">
+                    <input type="checkbox" id="activo" name="activo" class="w-4 h-4 accent-black"
+                        {% if not producto or producto.activo %}checked{% endif %}>
+                    <label for="activo" class="text-xs font-medium text-neutral-700">Visible en el catálogo público</label>
+                </div>
 
-            <div class="flex items-center gap-2.5 pt-1">
-                <input type="checkbox" id="activo" name="activo" class="w-4 h-4 accent-black"
-                    {% if not producto or producto.activo %}checked{% endif %}>
-                <label for="activo" class="text-xs font-medium text-neutral-700">Visible en el catálogo público</label>
-            </div>
+                <div class="pt-4 border-t border-neutral-200 flex items-center justify-end gap-3">
+                    <a href="{% url 'panel_lista' %}" class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-neutral-600 hover:text-black">Cancelar</a>
+                    <button type="submit" class="bg-black text-white px-7 py-3 text-xs font-bold uppercase tracking-widest hover:bg-neutral-800 transition-colors cursor-pointer">
+                        {% if producto %}Guardar Cambios{% else %}Publicar Prenda{% endif %}
+                    </button>
+                </div>
+            </form>
 
-            <div class="pt-4 border-t border-neutral-200 flex items-center justify-end gap-3">
-                <a href="{% url 'panel_lista' %}" class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-neutral-600 hover:text-black">Cancelar</a>
-                <button type="submit" class="bg-black text-white px-7 py-3 text-xs font-bold uppercase tracking-widest hover:bg-neutral-800 transition-colors cursor-pointer">
-                    {% if producto %}Guardar Cambios{% else %}Publicar Prenda{% endif %}
-                </button>
+            <!-- VISTA PREVIA EN VIVO (IGUAL AL CATÁLOGO) -->
+            <div class="lg:col-span-5 lg:sticky lg:top-24">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-neutral-500">Vista previa en tienda</span>
+                    <button type="button" id="toggle-preview-theme"
+                        class="text-[11px] font-bold uppercase tracking-wider border border-neutral-300 px-3 py-1 bg-white hover:border-black transition cursor-pointer">
+                        Ver en modo claro
+                    </button>
+                </div>
+
+                <div id="preview-wrapper" class="bg-[#0a0a0a] text-white p-6 border border-neutral-800 transition-colors duration-200">
+                    <div class="max-w-[280px] mx-auto">
+                        <div class="relative aspect-[4/5] w-full overflow-hidden flex items-center justify-center mb-3">
+                            <span id="preview-badge"
+                                class="absolute top-2.5 left-2.5 z-10 bg-white/10 backdrop-blur-sm text-white border border-white/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider {% if not producto or not producto.etiqueta %}hidden{% endif %}">
+                                {{ producto.etiqueta|default:'' }}
+                            </span>
+
+                            <img id="preview-img"
+                                src="{% if producto and producto.imagen %}{{ producto.imagen.url }}{% endif %}"
+                                alt="Vista previa"
+                                class="w-full h-full object-contain {% if not producto or not producto.imagen %}hidden{% endif %}">
+
+                            <span id="preview-placeholder"
+                                class="text-xs text-neutral-500 text-center px-4 {% if producto and producto.imagen %}hidden{% endif %}">
+                                Selecciona una foto para ver cómo quedará
+                            </span>
+                        </div>
+
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-neutral-400">
+                                <span id="preview-cat">{{ producto.categoria.nombre|default:'CATEGORÍA' }}</span>
+                                <span id="preview-stock">{{ producto.stock|default:'5' }} DISP.</span>
+                            </div>
+                            <h3 id="preview-nombre" class="text-sm font-semibold leading-tight">
+                                {{ producto.nombre|default:'Nombre de la prenda' }}
+                            </h3>
+                            <div class="flex items-center gap-2 pt-0.5">
+                                <span id="preview-precio" class="text-sm font-bold">
+                                    S/ {% if producto %}{{ producto.precio|floatformat:2 }}{% else %}0.00{% endif %}
+                                </span>
+                                <span id="preview-precio-antes" class="text-xs text-neutral-500 line-through {% if not producto or not producto.precio_anterior %}hidden{% endif %}">
+                                    S/ {% if producto and producto.precio_anterior %}{{ producto.precio_anterior|floatformat:2 }}{% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-[11px] text-neutral-400 mt-2">
+                    Si ves un cuadro blanco alrededor en el modo oscuro, la foto aún tiene fondo.
+                </p>
             </div>
-        </form>
+        </div>
     </main>
 
     <script>
@@ -162,7 +208,24 @@
         const placeholder = document.getElementById('preview-placeholder');
         const statusFoto = document.getElementById('status-foto');
 
-        // Al seleccionar una foto nueva
+        const nombreInput = document.getElementById('nombre');
+        const categoriaInput = document.getElementById('categoria');
+        const etiquetaInput = document.getElementById('etiqueta');
+        const precioInput = document.getElementById('precio');
+        const precioAntesInput = document.getElementById('precio_anterior');
+        const stockInput = document.getElementById('stock');
+
+        const previewNombre = document.getElementById('preview-nombre');
+        const previewCat = document.getElementById('preview-cat');
+        const previewBadge = document.getElementById('preview-badge');
+        const previewPrecio = document.getElementById('preview-precio');
+        const previewPrecioAntes = document.getElementById('preview-precio-antes');
+        const previewStock = document.getElementById('preview-stock');
+
+        const wrapper = document.getElementById('preview-wrapper');
+        const toggleThemeBtn = document.getElementById('toggle-preview-theme');
+        let isDarkPreview = true;
+
         input.addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
@@ -174,6 +237,60 @@
             statusFoto.textContent = `Foto seleccionada (${Math.round(file.size / 1024)} KB).`;
             statusFoto.classList.remove('text-neutral-400');
             statusFoto.classList.add('text-emerald-600', 'font-medium');
+        });
+
+        nombreInput.addEventListener('input', () => {
+            previewNombre.textContent = nombreInput.value.trim() || 'Nombre de la prenda';
+        });
+
+        categoriaInput.addEventListener('change', () => {
+            previewCat.textContent = categoriaInput.options[categoriaInput.selectedIndex].text;
+        });
+
+        etiquetaInput.addEventListener('change', () => {
+            const val = etiquetaInput.value;
+            if (val) {
+                previewBadge.textContent = val;
+                previewBadge.classList.remove('hidden');
+            } else {
+                previewBadge.classList.add('hidden');
+            }
+        });
+
+        precioInput.addEventListener('input', () => {
+            const val = parseFloat(precioInput.value);
+            previewPrecio.textContent = `S/ ${isNaN(val) ? '0.00' : val.toFixed(2)}`;
+        });
+
+        precioAntesInput.addEventListener('input', () => {
+            const val = parseFloat(precioAntesInput.value);
+            if (!isNaN(val) && val > 0) {
+                previewPrecioAntes.textContent = `S/ ${val.toFixed(2)}`;
+                previewPrecioAntes.classList.remove('hidden');
+            } else {
+                previewPrecioAntes.classList.add('hidden');
+            }
+        });
+
+        stockInput.addEventListener('input', () => {
+            previewStock.textContent = `${stockInput.value || '0'} DISP.`;
+        });
+
+        toggleThemeBtn.addEventListener('click', () => {
+            isDarkPreview = !isDarkPreview;
+            if (isDarkPreview) {
+                wrapper.className = 'bg-[#0a0a0a] text-white p-6 border border-neutral-800 transition-colors duration-200';
+                previewBadge.className = previewBadge.className
+                    .replace('bg-black/80', 'bg-white/10')
+                    .replace('border-black/10', 'border-white/20');
+                toggleThemeBtn.textContent = 'Ver en modo claro';
+            } else {
+                wrapper.className = 'bg-[#F3F3F3] text-neutral-900 p-6 border border-neutral-200 transition-colors duration-200';
+                previewBadge.className = previewBadge.className
+                    .replace('bg-white/10', 'bg-black/80')
+                    .replace('border-white/20', 'border-black/10');
+                toggleThemeBtn.textContent = 'Ver en modo oscuro';
+            }
         });
     </script>
 </body>
