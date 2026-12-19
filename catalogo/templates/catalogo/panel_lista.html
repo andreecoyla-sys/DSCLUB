@@ -81,7 +81,7 @@
                 {% for p in productos %}
                     <div data-name="{{ p.nombre|lower }}" class="admin-product-card bg-white border border-neutral-200 p-4 flex flex-col justify-between gap-4 {% if not p.activo or p.stock == 0 %}opacity-70{% endif %}">
                         <div class="flex gap-4">
-                            <div class="relative w-24 h-28 bg-[#F3F3F3] shrink-0 flex items-center justify-center p-1.5">
+                            <div class="relative w-24 aspect-[4/5] shrink-0 flex items-center justify-center overflow-hidden">
                                 <img src="{{ p.imagen.url }}" alt="{{ p.nombre }}" class="w-full h-full object-contain">
                                 {% if p.stock == 0 %}
                                     <span class="absolute bottom-1 inset-x-1 bg-red-600 text-white text-[9px] font-bold uppercase text-center py-0.5">
