@@ -4,13 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DSCLUB | Catálogo</title>
+    <title>DSCLUB | Streetwear & Catálogo</title>
     <link rel="icon" type="image/png" href="{% static 'catalogo/favicon-circular.png' %}">
     <link rel="apple-touch-icon" href="{% static 'catalogo/favicon-circular.png' %}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'catalogo/styles.css' %}">
     <script>
         tailwind.config = {
@@ -19,6 +19,7 @@
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
+                        display: ['Anton', 'sans-serif'],
                     },
                     colors: {
                         cardbg: '#F4F5F7',
@@ -27,56 +28,128 @@
                 }
             }
         }
-        if (localStorage.getItem('dsclub-theme') === 'dark') {
+        // Por defecto arranca en modo oscuro (estilo NOIRÉ) salvo que el usuario elija 'light'
+        const savedTheme = localStorage.getItem('dsclub-theme');
+        if (savedTheme === 'dark' || savedTheme === null) {
             document.documentElement.classList.add('dark');
         }
     </script>
 </head>
-<body class="bg-white dark:bg-[#0B0B0B] text-[#111111] dark:text-[#F5F5F5] antialiased selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black transition-colors duration-300">
+<body class="bg-white dark:bg-[#080808] text-[#111111] dark:text-[#F5F5F5] antialiased selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black transition-colors duration-300">
 
     <!-- BANNER NAVIDAD (borrar después de fiestas) -->
-    <div id="navidad-banner" class="relative z-40 w-full bg-black dark:bg-white text-white dark:text-black text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] uppercase text-center py-1.5 px-4">
-        ❄ Especial de Navidad · Envíos y recojo en tienda ❄
+    <div id="navidad-banner" class="relative z-40 w-full bg-black dark:bg-white text-white dark:text-black text-[10px] sm:text-[11px] font-semibold tracking-[0.2em] uppercase text-center py-1.5 px-4">
+        ❄ Especial de Navidad · Envíos a todo el Perú y recojo en tienda ❄
     </div>
     <!-- FIN BANNER NAVIDAD -->
 
-    <!-- 1. PANTALLA INICIAL COMPLETA CON LOGO DSCLUB -->
-    <section id="hero-logo" class="relative w-full h-[100dvh] flex flex-col items-center justify-center bg-white dark:bg-[#0B0B0B] px-6 select-none transition-colors duration-300">
-        <div class="relative w-full max-w-[330px] sm:max-w-[430px] md:max-w-[500px] aspect-square rounded-full bg-[#FAF8F4] dark:bg-[#141414] border-[6px] border-[#D1D0CD] dark:border-[#2E2E2E] shadow-[0_10px_35px_rgba(0,0,0,0.03)] dark:shadow-[0_10px_40px_rgba(255,255,255,0.04)] flex items-center justify-center p-8 sm:p-11 transition-all duration-700 hover:scale-[1.015]">
-            <!-- GORRITO NAVIDEÑO MINIMALISTA (borrar después de fiestas) -->
-            <svg class="absolute -top-7 right-6 sm:-top-9 sm:right-10 w-20 h-20 sm:w-28 sm:h-28 rotate-[18deg] pointer-events-none drop-shadow-md" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M18 68C22 36 44 18 70 16C74 28 70 50 76 68H18Z" fill="#B91C1C"/>
-                <path d="M70 16C80 18 88 28 86 40C80 34 74 30 68 28Z" fill="#991B1B"/>
-                <circle cx="86" cy="41" r="8" fill="#F8FAFC"/>
-                <rect x="13" y="64" width="68" height="14" rx="7" fill="#F8FAFC"/>
-            </svg>
-            <!-- FIN GORRITO -->
-            <img src="{% static 'catalogo/logo-oficial.png' %}" alt="DSCLUB Logo"
-                class="w-full h-auto object-contain select-none dark:invert transition-all duration-300">
+    <!-- 1. HERO PRINCIPAL ESTILO NOIRÉ -->
+    <section id="hero-logo" class="relative w-full min-h-[88dvh] lg:min-h-[92dvh] flex items-center overflow-hidden bg-neutral-100 dark:bg-[#080808] border-b border-neutral-200 dark:border-white/10 transition-colors duration-300">
+        <!-- Iluminación radial sutil -->
+        <div class="hidden dark:block absolute inset-0 bg-[radial-gradient(circle_at_72%_40%,rgba(255,255,255,0.09),transparent_55%)] pointer-events-none"></div>
+
+        <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-8 pt-12 pb-16 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
+            <!-- Columna izquierda: Tipografía de alto impacto -->
+            <div class="lg:col-span-7 z-10 text-center lg:text-left">
+                <div class="inline-flex items-center gap-3 mb-5">
+                    <span class="w-8 h-[1px] bg-neutral-400 dark:bg-neutral-500"></span>
+                    <span class="text-[11px] font-semibold uppercase tracking-[0.28em] text-neutral-500 dark:text-neutral-400">
+                        Drop 2026 · DSCLUB Arequipa
+                    </span>
+                </div>
+
+                <h1 class="font-display text-[3.7rem] sm:text-8xl xl:text-[7.2rem] leading-[0.9] tracking-[0.02em] uppercase text-black dark:text-white">
+                    DOMINA<br>TU ESTILO
+                </h1>
+
+                <p class="mt-6 text-xs sm:text-sm uppercase tracking-[0.22em] text-neutral-600 dark:text-neutral-400 max-w-lg mx-auto lg:mx-0 leading-relaxed">
+                    Streetwear oversize para destacar en la calle. Stock limitado · Envíos seguros a todo el Perú.
+                </p>
+
+                <div class="mt-9 flex flex-wrap items-center justify-center lg:justify-start gap-4">
+                    <a href="#catalogo"
+                       class="inline-flex items-center gap-3 bg-black text-white dark:bg-transparent dark:text-white dark:border dark:border-white/70 hover:bg-neutral-800 dark:hover:bg-white dark:hover:text-black px-8 py-4 text-[11px] font-bold uppercase tracking-[0.22em] transition-colors">
+                        <span>Ver Colección</span>
+                        <span>→</span>
+                    </a>
+                    <a href="https://wa.me/51987532146?text=Hola%20DSCLUB%2C%20quisiera%20consultar%20por%20el%20stock%20disponible" target="_blank" rel="noopener"
+                       class="inline-flex items-center gap-2 border border-neutral-300 dark:border-white/20 hover:border-black dark:hover:border-white px-6 py-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-700 dark:text-neutral-300 transition-colors">
+                        <span>WhatsApp</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Columna derecha: Logo oficial minimalista (puedes cambiarlo luego por tu foto hero en .webp) -->
+            <div class="lg:col-span-5 flex items-center justify-center lg:justify-end">
+                <div class="relative w-full max-w-[300px] sm:max-w-[390px] lg:max-w-[440px] aspect-square rounded-full bg-[#FAF8F4] dark:bg-[#121212] border-[6px] border-[#D1D0CD] dark:border-white/15 shadow-[0_12px_45px_rgba(0,0,0,0.06)] dark:shadow-[0_12px_60px_rgba(255,255,255,0.05)] flex items-center justify-center p-9 sm:p-12 transition-transform duration-700 hover:scale-[1.02]">
+                    <!-- GORRITO NAVIDEÑO MINIMALISTA (borrar después de fiestas) -->
+                    <svg class="absolute -top-7 right-6 sm:-top-9 sm:right-10 w-20 h-20 sm:w-24 sm:h-24 rotate-[18deg] pointer-events-none drop-shadow-md" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M18 68C22 36 44 18 70 16C74 28 70 50 76 68H18Z" fill="#B91C1C"/>
+                        <path d="M70 16C80 18 88 28 86 40C80 34 74 30 68 28Z" fill="#991B1B"/>
+                        <circle cx="86" cy="41" r="8" fill="#F8FAFC"/>
+                        <rect x="13" y="64" width="68" height="14" rx="7" fill="#F8FAFC"/>
+                    </svg>
+                    <!-- FIN GORRITO -->
+                    <img src="{% static 'catalogo/logo-oficial.png' %}" alt="DSCLUB Logo"
+                         class="w-full h-auto object-contain select-none dark:invert transition-all duration-300">
+                </div>
+            </div>
         </div>
 
-        <a href="#catalogo" aria-label="Bajar al stock" class="absolute bottom-8 flex flex-col items-center gap-2 text-neutral-400 hover:text-black dark:hover:text-white transition-colors cursor-pointer group">
-            <span class="text-[10px] font-semibold tracking-[0.28em] uppercase">Ver Stock</span>
-            <svg class="w-4 h-4 animate-float-slow" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <a href="#catalogo" aria-label="Bajar al stock" class="hidden sm:flex absolute bottom-6 left-1/2 -translate-x-1/2 flex-col items-center gap-1.5 text-neutral-400 hover:text-black dark:hover:text-white transition-colors cursor-pointer">
+            <span class="text-[10px] font-semibold tracking-[0.28em] uppercase">Stock</span>
+            <svg class="w-4 h-4 animate-bounce" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
             </svg>
         </a>
     </section>
 
-    <!-- 2. BARRA STICKY -->
-    <header id="sticky-navbar" class="sticky top-0 z-40 w-full bg-white/95 dark:bg-[#0B0B0B]/95 backdrop-blur-md border-y border-neutral-200 dark:border-neutral-800 transition-colors duration-300">
+    <!-- 2. BARRA DE BENEFICIOS ESTILO NOIRÉ -->
+    <section class="border-b border-neutral-200 dark:border-white/10 bg-white dark:bg-[#0B0B0B] transition-colors duration-300">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-8 py-6 grid grid-cols-2 lg:grid-cols-4 gap-6 text-xs">
+            <div class="flex items-start gap-3">
+                <span class="text-black dark:text-white/90 text-sm mt-0.5">◆</span>
+                <div>
+                    <p class="font-bold uppercase tracking-[0.12em] text-[11px] text-black dark:text-white">Calidad Heavyweight</p>
+                    <p class="text-neutral-500 text-[11px] mt-0.5">Algodón y cortes oversize</p>
+                </div>
+            </div>
+            <div class="flex items-start gap-3">
+                <span class="text-black dark:text-white/90 text-sm mt-0.5">◎</span>
+                <div>
+                    <p class="font-bold uppercase tracking-[0.12em] text-[11px] text-black dark:text-white">Envíos Nacionales</p>
+                    <p class="text-neutral-500 text-[11px] mt-0.5">Shalom, Olva y Marvisur</p>
+                </div>
+            </div>
+            <div class="flex items-start gap-3">
+                <span class="text-black dark:text-white/90 text-sm mt-0.5">▣</span>
+                <div>
+                    <p class="font-bold uppercase tracking-[0.12em] text-[11px] text-black dark:text-white">Pago Seguro</p>
+                    <p class="text-neutral-500 text-[11px] mt-0.5">Yape, Plin y transferencia</p>
+                </div>
+            </div>
+            <div class="flex items-start gap-3">
+                <span class="text-black dark:text-white/90 text-sm mt-0.5">↺</span>
+                <div>
+                    <p class="font-bold uppercase tracking-[0.12em] text-[11px] text-black dark:text-white">Atención Directa</p>
+                    <p class="text-neutral-500 text-[11px] mt-0.5">Pedidos al toque por WhatsApp</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. BARRA STICKY -->
+    <header id="sticky-navbar" class="sticky top-0 z-40 w-full bg-white/95 dark:bg-[#080808]/95 backdrop-blur-md border-b border-neutral-200 dark:border-white/10 transition-colors duration-300">
         <div class="max-w-[1440px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
             <div class="flex items-center gap-6 lg:gap-9 overflow-x-auto no-scrollbar">
                 <a href="#hero-logo" title="Volver al inicio" class="shrink-0 flex items-center group">
-                    <div class="w-11 h-11 rounded-full bg-[#FAF8F4] dark:bg-[#141414] border border-neutral-300 dark:border-neutral-700 flex items-center justify-center p-1.5 group-hover:border-black dark:group-hover:border-white transition-colors">
-                        <img src="{% static 'catalogo/logo-oficial.png' %}" alt="DSCLUB" class="w-full h-auto object-contain dark:invert">
-                    </div>
+                    <span class="font-display text-xl tracking-[0.14em] text-black dark:text-white">DSCLUB</span>
                 </a>
 
                 <nav id="category-nav" class="flex items-center gap-5 sm:gap-7">
-                    <button data-cat="ALL" class="cat-link active-cat text-xs font-bold tracking-[0.08em] uppercase text-black dark:text-white border-b-2 border-black dark:border-white py-1 whitespace-nowrap cursor-pointer transition-colors">TODO</button>
+                    <button data-cat="ALL" class="cat-link active-cat text-[11px] font-bold tracking-[0.14em] uppercase text-black dark:text-white border-b-2 border-black dark:border-white py-1 whitespace-nowrap cursor-pointer transition-colors">TODO</button>
                     {% for cat in categorias %}
-                        <button data-cat="{{ cat.nombre }}" class="cat-link text-xs font-semibold tracking-[0.08em] uppercase text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white border-b-2 border-transparent py-1 whitespace-nowrap cursor-pointer transition-colors">{{ cat.nombre }}</button>
+                        <button data-cat="{{ cat.nombre }}" class="cat-link text-[11px] font-semibold tracking-[0.14em] uppercase text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white border-b-2 border-transparent py-1 whitespace-nowrap cursor-pointer transition-colors">{{ cat.nombre }}</button>
                     {% endfor %}
                 </nav>
             </div>
@@ -114,12 +187,12 @@
         </div>
     </header>
 
-    <!-- 3. SECCIÓN DEL CATÁLOGO / STOCK -->
-    <main id="catalogo" class="max-w-[1440px] mx-auto px-4 sm:px-8 pt-10 pb-20">
+    <!-- 4. SECCIÓN DEL CATÁLOGO / STOCK -->
+    <main id="catalogo" class="max-w-[1440px] mx-auto px-4 sm:px-8 pt-12 pb-20">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
             <div>
-                <p class="text-[11px] font-semibold tracking-[0.2em] uppercase text-neutral-400 dark:text-neutral-500 mb-1">DSCLUB / STOCK DISPONIBLE</p>
-                <h1 id="collection-title" class="text-2xl sm:text-3xl font-bold tracking-tight uppercase text-black dark:text-white">TODO EL STOCK</h1>
+                <p class="text-[11px] font-semibold tracking-[0.22em] uppercase text-neutral-400 dark:text-neutral-500 mb-1">COLECCIÓN / STOCK DISPONIBLE</p>
+                <h2 id="collection-title" class="font-display text-3xl sm:text-4xl tracking-[0.04em] uppercase text-black dark:text-white">TODO EL STOCK</h2>
             </div>
 
             <div class="flex items-center justify-between sm:justify-end gap-4 text-xs text-neutral-500 dark:text-neutral-400">
@@ -144,7 +217,7 @@
 
         <div class="flex flex-wrap items-center justify-between gap-3 mb-7">
             <div class="flex items-center gap-2.5 flex-wrap">
-                <button id="toggle-filter-btn" class="inline-flex items-center gap-2.5 border border-black dark:border-neutral-700 bg-white dark:bg-[#141414] hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors px-4 py-2.5 text-xs font-medium tracking-wide cursor-pointer">
+                <button id="toggle-filter-btn" class="inline-flex items-center gap-2.5 border border-black dark:border-white/20 bg-white dark:bg-[#111111] hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors px-4 py-2.5 text-xs font-medium tracking-wide cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18M6 12h12M10 20h4"/>
                     </svg>
@@ -152,13 +225,13 @@
                 </button>
 
                 <div class="relative">
-                    <input id="search-input" type="text" placeholder="Buscar prenda..." class="border border-neutral-200 dark:border-neutral-800 focus:border-black dark:focus:border-white outline-none px-3.5 py-2.5 text-xs w-44 sm:w-60 transition-colors bg-white dark:bg-[#141414] text-black dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500">
+                    <input id="search-input" type="text" placeholder="Buscar prenda..." class="border border-neutral-200 dark:border-white/15 focus:border-black dark:focus:border-white outline-none px-3.5 py-2.5 text-xs w-44 sm:w-60 transition-colors bg-white dark:bg-[#111111] text-black dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500">
                 </div>
             </div>
 
             <div class="flex items-center gap-2 text-xs">
                 <label for="sort-select" class="text-neutral-500 dark:text-neutral-400 hidden sm:inline">Ordenar:</label>
-                <select id="sort-select" class="border border-neutral-200 dark:border-neutral-800 focus:border-black dark:focus:border-white outline-none px-3 py-2.5 text-xs bg-white dark:bg-[#141414] text-black dark:text-white cursor-pointer">
+                <select id="sort-select" class="border border-neutral-200 dark:border-white/15 focus:border-black dark:focus:border-white outline-none px-3 py-2.5 text-xs bg-white dark:bg-[#111111] text-black dark:text-white cursor-pointer">
                     <option value="featured">Novedades</option>
                     <option value="price-asc">Precio: menor a mayor</option>
                     <option value="price-desc">Precio: mayor a menor</option>
@@ -166,13 +239,13 @@
             </div>
         </div>
 
-        <div id="filter-panel" class="hidden border border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-[#141414] p-4 mb-8 transition-all">
+        <div id="filter-panel" class="hidden border border-neutral-200 dark:border-white/10 bg-neutral-50/70 dark:bg-[#111111] p-4 mb-8 transition-all">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mr-2">Talla:</span>
                     <button data-size="ALL" class="size-chip active-size bg-black dark:bg-white text-white dark:text-black px-3 py-1.5 text-[11px] font-semibold tracking-wider uppercase cursor-pointer">Todas</button>
                     {% for talla in tallas_filtro %}
-                        <button data-size="{{ talla }}" class="size-chip bg-white dark:bg-[#1F1F1F] border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:border-black dark:hover:border-white px-3 py-1.5 text-[11px] font-semibold tracking-wider uppercase cursor-pointer">{{ talla }}</button>
+                        <button data-size="{{ talla }}" class="size-chip bg-white dark:bg-[#1A1A1A] border border-neutral-200 dark:border-white/15 text-neutral-700 dark:text-neutral-300 hover:border-black dark:hover:border-white px-3 py-1.5 text-[11px] font-semibold tracking-wider uppercase cursor-pointer">{{ talla }}</button>
                     {% endfor %}
                 </div>
                 <button id="clear-filters-btn" class="text-[11px] underline text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white cursor-pointer">Limpiar filtros</button>
@@ -188,11 +261,11 @@
         </div>
     </main>
 
-    <!-- 4. PIE DE PÁGINA MINIMALISTA -->
-    <footer class="border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-[#0E0E0E] transition-colors duration-300">
+    <!-- 5. PIE DE PÁGINA MINIMALISTA -->
+    <footer class="border-t border-neutral-200 dark:border-white/10 bg-neutral-50/60 dark:bg-[#0B0B0B] transition-colors duration-300">
         <div class="max-w-[1440px] mx-auto px-4 sm:px-8 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-xs">
             <div class="space-y-2.5">
-                <p class="font-extrabold tracking-[0.18em] uppercase text-sm text-black dark:text-white">DSCLUB</p>
+                <p class="font-display tracking-[0.14em] uppercase text-xl text-black dark:text-white">DSCLUB</p>
                 <p class="text-neutral-500 dark:text-neutral-400 leading-relaxed max-w-xs">
                     Streetwear & básicos esenciales. Envíos seguros a todo el Perú y entregas locales coordinadas.
                 </p>
@@ -212,7 +285,7 @@
                 <p class="text-neutral-700 dark:text-neutral-300 font-semibold">Mercaderes 406 INT. 106</p>
                 <div class="pt-0.5">
                     <a href="https://www.google.com/maps/search/?api=1&query=Calle+Mercaderes+406,+Arequipa,+Peru" target="_blank" rel="noopener"
-                    class="inline-flex items-center gap-2 border border-black dark:border-white px-4 py-2 text-[11px] font-bold uppercase tracking-wider hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors">
+                    class="inline-flex items-center gap-2 border border-black dark:border-white/30 px-4 py-2 text-[11px] font-bold uppercase tracking-wider hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors">
                         <span>Ver en Google Maps</span>
                     </a>
                 </div>
@@ -222,17 +295,17 @@
                 <p class="font-bold uppercase tracking-wider text-[11px] text-neutral-400">Atención directa</p>
                 <div class="flex flex-wrap gap-2.5 pt-1">
                     <a href="https://wa.me/51987532146?text=Hola%20DSCLUB%2C%20tengo%20una%20consulta%20sobre%20una%20prenda" target="_blank" rel="noopener"
-                    class="inline-flex items-center gap-2 border border-black dark:border-white px-4 py-2 text-[11px] font-bold uppercase tracking-wider hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors">
+                    class="inline-flex items-center gap-2 border border-black dark:border-white/30 px-4 py-2 text-[11px] font-bold uppercase tracking-wider hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors">
                         <span>WhatsApp</span>
                     </a>
                     <a href="#hero-logo"
-                    class="inline-flex items-center gap-2 border border-neutral-300 dark:border-neutral-700 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300 hover:border-black dark:hover:border-white transition-colors">
+                    class="inline-flex items-center gap-2 border border-neutral-300 dark:border-white/15 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300 hover:border-black dark:hover:border-white transition-colors">
                         <span>Subir ↑</span>
                     </a>
                 </div>
             </div>
         </div>
-        <div class="border-t border-neutral-200/70 dark:border-neutral-800/70 py-4 text-center text-[11px] text-neutral-400">
+        <div class="border-t border-neutral-200/70 dark:border-white/10 py-4 text-center text-[11px] text-neutral-400">
             © 2026 DSCLUB. Todos los derechos reservados.
         </div>
     </footer>
@@ -394,7 +467,7 @@
                 </div>
                 <div class="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
                     <span id="cart-shipping-label">Envío (Delivery)</span>
-                    <span id="cart-shipping" class="font-semibold text-black dark:text-white">GRATIS</span>
+                    <span id="cart-shipping" class="font-semibold text-black dark:text-white">A coordinar</span>
                 </div>
                 <div class="flex items-center justify-between text-sm font-bold pt-2 border-t border-neutral-200 dark:border-neutral-800">
                     <span class="uppercase tracking-wider">Total a Pagar</span>
@@ -465,7 +538,6 @@
 
     <!-- VISOR DE IMAGEN EN PANTALLA COMPLETA CON ZOOM Y ARRASTRE -->
     <div id="image-lightbox" class="fixed inset-0 z-[100] hidden bg-black/95 backdrop-blur-sm flex items-center justify-center overflow-hidden select-none touch-none">
-        <!-- Botón cerrar -->
         <button id="close-lightbox-btn" type="button" aria-label="Cerrar imagen"
             class="fixed top-4 right-4 z-[120] w-11 h-11 rounded-full bg-white/15 hover:bg-white text-white hover:text-black flex items-center justify-center transition-colors cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -473,11 +545,9 @@
             </svg>
         </button>
 
-        <!-- Imagen interactiva -->
         <img id="lightbox-img" src="" alt="Vista ampliada" draggable="false"
             class="max-w-full max-h-[88dvh] object-contain will-change-transform cursor-grab active:cursor-grabbing">
 
-        <!-- Controles inferiores -->
         <div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] flex items-center gap-2 bg-black/70 border border-white/15 backdrop-blur-md px-3 py-1.5 rounded-full">
             <button id="lb-zoom-out" type="button" aria-label="Alejar"
                 class="w-9 h-9 rounded-full text-white hover:bg-white/20 text-lg font-bold flex items-center justify-center cursor-pointer">−</button>
