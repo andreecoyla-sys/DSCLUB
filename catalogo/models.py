@@ -81,12 +81,9 @@ class Producto(models.Model):
             img = Image.open(self.imagen)
             img = ImageOps.exif_transpose(img)
 
-            if img.mode in ('RGBA', 'P', 'LA'):
-                fondo = Image.new('RGB', img.size, (255, 255, 255))
-                if img.mode == 'P':
-                    img = img.convert('RGBA')
-                fondo.paste(img, mask=img.split()[-1] if 'A' in img.getbands() else None)
-                img = fondo
+            # Conservar transparencia (RGBA) en lugar de pintar fondo blanco
+            if img.mode in ('RGBA', 'LA', 'P'):
+                img = img.convert('RGBA')
             elif img.mode != 'RGB':
                 img = img.convert('RGB')
 
