@@ -34,23 +34,84 @@
 </head>
 <body class="bg-white dark:bg-[#0B0B0B] text-[#111111] dark:text-[#F5F5F5] antialiased selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black transition-colors duration-300">
 
-    <!-- BANNER NAVIDAD (borrar después de fiestas) -->
+    <!-- ============================================================ -->
+    <!-- [NAVIDAD 1/4] BANNER SUPERIOR — Borrar todo este bloque      -->
+    <!-- ============================================================ -->
     <div id="navidad-banner" class="relative z-40 w-full bg-black dark:bg-white text-white dark:text-black text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] uppercase text-center py-1.5 px-4">
         ❄ Especial de Navidad · Envíos y recojo en tienda ❄
     </div>
-    <!-- FIN BANNER NAVIDAD -->
+    <!-- ================= FIN [NAVIDAD 1/4] ======================== -->
 
     <!-- 1. PANTALLA INICIAL COMPLETA CON LOGO DSCLUB -->
-    <section id="hero-logo" class="relative w-full h-[100dvh] flex flex-col items-center justify-center bg-white dark:bg-[#0B0B0B] px-6 select-none transition-colors duration-300">
-        <div class="relative w-full max-w-[330px] sm:max-w-[430px] md:max-w-[500px] aspect-square rounded-full bg-[#FAF8F4] dark:bg-[#141414] border-[6px] border-[#D1D0CD] dark:border-[#2E2E2E] shadow-[0_10px_35px_rgba(0,0,0,0.03)] dark:shadow-[0_10px_40px_rgba(255,255,255,0.04)] flex items-center justify-center p-8 sm:p-11 transition-all duration-700 hover:scale-[1.015]">
-            <!-- GORRITO NAVIDEÑO MINIMALISTA (borrar después de fiestas) -->
-            <svg class="absolute -top-7 right-6 sm:-top-9 sm:right-10 w-20 h-20 sm:w-28 sm:h-28 rotate-[18deg] pointer-events-none drop-shadow-md" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <section id="hero-logo" class="relative w-full h-[100dvh] flex flex-col items-center justify-center bg-white dark:bg-[#0B0B0B] px-6 select-none transition-colors duration-300 overflow-hidden">
+
+        <!-- ============================================================ -->
+        <!-- [NAVIDAD 2/4] LUCES SUPERIORES — Borrar todo este bloque     -->
+        <!-- ============================================================ -->
+        <style>
+            @keyframes twinkle-warm {
+                0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.85)); }
+                50% { opacity: 0.45; filter: drop-shadow(0 0 2px rgba(245, 158, 11, 0.35)); }
+            }
+            @keyframes twinkle-red {
+                0%, 100% { opacity: 0.95; filter: drop-shadow(0 0 6px rgba(220, 38, 38, 0.8)); }
+                50% { opacity: 0.4; filter: drop-shadow(0 0 2px rgba(220, 38, 38, 0.3)); }
+            }
+            .bulb-warm { animation: twinkle-warm 2.4s ease-in-out infinite; }
+            .bulb-red { animation: twinkle-red 2.8s ease-in-out infinite 0.9s; }
+            .bulb-warm-2 { animation: twinkle-warm 3.1s ease-in-out infinite 1.4s; }
+        </style>
+        <div class="absolute top-0 left-0 right-0 pointer-events-none z-20 overflow-hidden">
+            <svg viewBox="0 0 1200 72" preserveAspectRatio="none" class="w-full h-12 sm:h-16">
+                <path d="M0,12 Q150,58 300,18 T600,18 T900,18 T1200,12"
+                      fill="none"
+                      stroke-width="2"
+                      class="stroke-neutral-700 dark:stroke-neutral-400"/>
+                <circle cx="95" cy="34" r="5" fill="#F59E0B" class="bulb-warm"/>
+                <circle cx="195" cy="38" r="4.5" fill="#DC2626" class="bulb-red"/>
+                <circle cx="300" cy="18" r="5" fill="#FBBF24" class="bulb-warm-2"/>
+                <circle cx="405" cy="35" r="4.5" fill="#F59E0B" class="bulb-warm"/>
+                <circle cx="505" cy="39" r="5" fill="#DC2626" class="bulb-red"/>
+                <circle cx="600" cy="18" r="5" fill="#FBBF24" class="bulb-warm-2"/>
+                <circle cx="705" cy="35" r="4.5" fill="#F59E0B" class="bulb-warm"/>
+                <circle cx="805" cy="39" r="5" fill="#DC2626" class="bulb-red"/>
+                <circle cx="900" cy="18" r="5" fill="#FBBF24" class="bulb-warm-2"/>
+                <circle cx="1010" cy="36" r="4.5" fill="#F59E0B" class="bulb-warm"/>
+                <circle cx="1110" cy="33" r="5" fill="#DC2626" class="bulb-red"/>
+            </svg>
+        </div>
+        <!-- ================= FIN [NAVIDAD 2/4] ======================== -->
+
+        <!-- CÍRCULO PRINCIPAL CON BORDE RESALTANTE (negro en claro / blanco en oscuro) -->
+        <div class="relative w-full max-w-[330px] sm:max-w-[430px] md:max-w-[500px] aspect-square rounded-full bg-[#FAF8F4] dark:bg-[#141414] border-[6px] border-black dark:border-white shadow-[0_12px_40px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_45px_rgba(255,255,255,0.09)] flex items-center justify-center p-8 sm:p-11 transition-all duration-700 hover:scale-[1.015]">
+
+            <!-- ============================================================ -->
+            <!-- [NAVIDAD 3/4] RAMITA Y GORRITO — Borrar todo este bloque     -->
+            <!-- ============================================================ -->
+            <svg class="absolute -top-6 -left-4 sm:-top-8 sm:-left-6 w-24 h-24 sm:w-32 sm:h-32 -rotate-[18deg] pointer-events-none drop-shadow-md z-10" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M18 92 C42 68, 68 42, 102 24" stroke="#5C4033" stroke-width="4" stroke-linecap="round"/>
+                <path d="M36 74 C24 64, 18 50, 22 40 C34 44, 42 56, 36 74Z" fill="#14532D"/>
+                <path d="M38 72 C52 78, 66 76, 74 68 C62 60, 48 62, 38 72Z" fill="#166534"/>
+                <path d="M54 56 C44 44, 40 30, 46 20 C56 26, 62 40, 54 56Z" fill="#166534"/>
+                <path d="M56 54 C70 60, 86 58, 94 48 C82 40, 66 42, 56 54Z" fill="#15803D"/>
+                <path d="M74 38 C68 26, 68 14, 74 8 C82 14, 84 26, 74 38Z" fill="#15803D"/>
+                <path d="M76 38 C88 42, 100 40, 108 32 C98 26, 86 28, 76 38Z" fill="#166534"/>
+                <circle cx="52" cy="60" r="6" fill="#DC2626"/>
+                <circle cx="62" cy="66" r="5.5" fill="#B91C1C"/>
+                <circle cx="60" cy="54" r="5" fill="#EF4444"/>
+                <circle cx="50" cy="58" r="1.5" fill="#FFFFFF" opacity="0.85"/>
+                <circle cx="60" cy="64" r="1.4" fill="#FFFFFF" opacity="0.85"/>
+                <circle cx="58" cy="52" r="1.3" fill="#FFFFFF" opacity="0.85"/>
+            </svg>
+
+            <svg class="absolute -top-7 right-6 sm:-top-9 sm:right-10 w-20 h-20 sm:w-28 sm:h-28 rotate-[18deg] pointer-events-none drop-shadow-md z-10" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M18 68C22 36 44 18 70 16C74 28 70 50 76 68H18Z" fill="#B91C1C"/>
                 <path d="M70 16C80 18 88 28 86 40C80 34 74 30 68 28Z" fill="#991B1B"/>
                 <circle cx="86" cy="41" r="8" fill="#F8FAFC"/>
                 <rect x="13" y="64" width="68" height="14" rx="7" fill="#F8FAFC"/>
             </svg>
-            <!-- FIN GORRITO -->
+            <!-- ================= FIN [NAVIDAD 3/4] ======================== -->
+
             <img src="{% static 'catalogo/logo-oficial.png' %}" alt="DSCLUB Logo"
                 class="w-full h-auto object-contain select-none dark:invert transition-all duration-300">
         </div>
@@ -300,14 +361,12 @@
             <div class="flex-1 overflow-y-auto p-5 space-y-6">
                 <div id="cart-items-container" class="space-y-4"></div>
 
-                <!-- Botón secundario para seguir agregando prendas -->
                 <div id="continue-shopping-box" class="hidden">
                     <button type="button" id="continue-shopping-btn" class="w-full border border-neutral-300 dark:border-neutral-700 py-2.5 px-4 text-[11px] font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300 hover:border-black dark:hover:border-white transition-colors cursor-pointer">
                         ← Seguir viendo más prendas
                     </button>
                 </div>
 
-                <!-- Formulario rápido -->
                 <div id="checkout-form-box" class="hidden pt-5 border-t border-neutral-200 dark:border-neutral-800 space-y-3.5">
                     <p class="text-[11px] font-bold uppercase tracking-wider text-neutral-400">Datos para alistar tu pedido</p>
 
@@ -331,13 +390,11 @@
                         </div>
                     </div>
 
-                    <!-- Delivery -->
                     <div id="chk-direccion-wrapper">
                         <label class="block text-[11px] font-semibold uppercase mb-1">Dirección / Referencia *</label>
                         <input id="chk-direccion" type="text" placeholder="Ej: Av. Principal 123 / Punto de encuentro" class="w-full border border-neutral-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-xs outline-none focus:border-black dark:focus:border-white">
                     </div>
 
-                    <!-- Envío Provincia -->
                     <div id="chk-provincia-wrapper" class="hidden space-y-3">
                         <div>
                             <label class="block text-[11px] font-semibold uppercase mb-1">Departamento / Provincia *</label>
@@ -369,7 +426,6 @@
                         </select>
                     </div>
 
-                    <!-- Tarjeta con datos de Yape/Plin -->
                     <div id="pago-info-box" class="bg-neutral-100 dark:bg-[#1A1A1A] border border-neutral-200 dark:border-neutral-800 p-3 text-[11px] space-y-1.5">
                         <div class="flex items-center justify-between">
                             <span class="font-bold uppercase">Yape / Plin DSCLUB:</span>
@@ -386,7 +442,6 @@
                 </div>
             </div>
 
-            <!-- Pie con Desglose y Total -->
             <div id="cart-footer" class="hidden p-5 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-[#161616] space-y-2">
                 <div class="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
                     <span>Subtotal prendas</span>
@@ -418,54 +473,8 @@
     </script>
     <script src="{% static 'catalogo/app.js' %}"></script>
 
-    <!-- NIEVE NAVIDEÑA MINIMALISTA (borrar después de fiestas) -->
-    <style>
-        .nieve-contenedor {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            overflow: hidden;
-            z-index: 45;
-        }
-        .copo {
-            position: absolute;
-            top: -10px;
-            border-radius: 50%;
-            background: rgba(160, 160, 160, 0.45);
-            animation: caer-nieve linear infinite;
-        }
-        .dark .copo {
-            background: rgba(255, 255, 255, 0.55);
-        }
-        @keyframes caer-nieve {
-            to {
-                transform: translateY(105vh) translateX(18px);
-            }
-        }
-    </style>
-    <div class="nieve-contenedor" id="nieve-dsclub"></div>
-    <script>
-        (function () {
-            const c = document.getElementById('nieve-dsclub');
-            if (!c) return;
-            for (let i = 0; i < 24; i++) {
-                const d = document.createElement('div');
-                d.className = 'copo';
-                const s = Math.random() * 3.5 + 2;
-                d.style.width = s + 'px';
-                d.style.height = s + 'px';
-                d.style.left = Math.random() * 100 + '%';
-                d.style.animationDuration = (Math.random() * 6 + 7) + 's';
-                d.style.animationDelay = (Math.random() * 5) + 's';
-                c.appendChild(d);
-            }
-        })();
-    </script>
-    <!-- FIN NIEVE NAVIDEÑA -->
-
-    <!-- VISOR DE IMAGEN EN PANTALLA COMPLETA CON ZOOM Y ARRASTRE -->
+    <!-- VISOR DE IMAGEN EN PANTALLA COMPLETA CON ZOOM Y ARRASTRE (PERMANENTE) -->
     <div id="image-lightbox" class="fixed inset-0 z-[100] hidden bg-black/95 backdrop-blur-sm flex items-center justify-center overflow-hidden select-none touch-none">
-        <!-- Botón cerrar -->
         <button id="close-lightbox-btn" type="button" aria-label="Cerrar imagen"
             class="fixed top-4 right-4 z-[120] w-11 h-11 rounded-full bg-white/15 hover:bg-white text-white hover:text-black flex items-center justify-center transition-colors cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -473,11 +482,9 @@
             </svg>
         </button>
 
-        <!-- Imagen interactiva -->
         <img id="lightbox-img" src="" alt="Vista ampliada" draggable="false"
             class="max-w-full max-h-[88dvh] object-contain will-change-transform cursor-grab active:cursor-grabbing">
 
-        <!-- Controles inferiores -->
         <div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] flex items-center gap-2 bg-black/70 border border-white/15 backdrop-blur-md px-3 py-1.5 rounded-full">
             <button id="lb-zoom-out" type="button" aria-label="Alejar"
                 class="w-9 h-9 rounded-full text-white hover:bg-white/20 text-lg font-bold flex items-center justify-center cursor-pointer">−</button>
@@ -513,11 +520,7 @@
             }
 
             function clampPan() {
-                if (scale <= 1) {
-                    posX = 0;
-                    posY = 0;
-                    return;
-                }
+                if (scale <= 1) { posX = 0; posY = 0; return; }
                 const maxX = (window.innerWidth * (scale - 1)) / 2;
                 const maxY = (window.innerHeight * (scale - 1)) / 2;
                 posX = Math.max(-maxX, Math.min(maxX, posX));
@@ -640,5 +643,52 @@
         })();
     </script>
     <!-- FIN VISOR DE IMAGEN -->
+
+    <!-- ============================================================ -->
+    <!-- [NAVIDAD 4/4] NIEVE — Borrar todo este bloque                -->
+    <!-- ============================================================ -->
+    <style>
+        .nieve-contenedor {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 45;
+        }
+        .copo {
+            position: absolute;
+            top: -10px;
+            border-radius: 50%;
+            background: rgba(160, 160, 160, 0.45);
+            animation: caer-nieve linear infinite;
+        }
+        .dark .copo {
+            background: rgba(255, 255, 255, 0.55);
+        }
+        @keyframes caer-nieve {
+            to {
+                transform: translateY(105vh) translateX(18px);
+            }
+        }
+    </style>
+    <div class="nieve-contenedor" id="nieve-dsclub"></div>
+    <script>
+        (function () {
+            const c = document.getElementById('nieve-dsclub');
+            if (!c) return;
+            for (let i = 0; i < 24; i++) {
+                const d = document.createElement('div');
+                d.className = 'copo';
+                const s = Math.random() * 3.5 + 2;
+                d.style.width = s + 'px';
+                d.style.height = s + 'px';
+                d.style.left = Math.random() * 100 + '%';
+                d.style.animationDuration = (Math.random() * 6 + 7) + 's';
+                d.style.animationDelay = (Math.random() * 5) + 's';
+                c.appendChild(d);
+            }
+        })();
+    </script>
+    <!-- ================= FIN [NAVIDAD 4/4] ======================== -->
 </body>
 </html>
