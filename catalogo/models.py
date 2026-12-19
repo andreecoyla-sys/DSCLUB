@@ -1,9 +1,12 @@
 import os
 import re
+import uuid
+from decimal import Decimal
 from io import BytesIO
 from django.core.files.base import ContentFile
 from django.db import models
-from PIL import Image, ImageOps
+from django.utils.text import slugify
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 
 class Categoria(models.Model):
@@ -65,11 +68,13 @@ class Producto(models.Model):
 
     def save(self, *args, **kwargs):
         imagen_vieja = None
-        es_nueva_imagen = True
+        update_fields = kwargs.get('update_fields')
+        procesar_imagen = update_fields is None or 'imagen' in update_fields
+        es_nueva_imagen = procesar_imagen
 
-        if self.pk:
+        if procesar_imagen and self.pk:
             try:
-                anterior = Producto.objects.get(pk=self.pk)
+                anterior = Producto.objects.only('imagen').get(pk=self.pk)
                 if anterior.imagen == self.imagen:
                     es_nueva_imagen = False
                 else:
@@ -77,9 +82,13 @@ class Producto(models.Model):
             except Producto.DoesNotExist:
                 pass
 
-        if self.imagen and es_nueva_imagen:
-            img = Image.open(self.imagen)
-            img = ImageOps.exif_transpose(img)
+        if procesar_imagen and self.imagen and es_nueva_imagen:
+            try:
+                img = Image.open(self.imagen)
+                img = ImageOps.exif_transpose(img)
+                img.load()
+            except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
+                raise ValueError('El archivo subido no es una imagen válida o está dañado.') from exc
 
             # Conservar transparencia (RGBA) en lugar de pintar fondo blanco
             if img.mode in ('RGBA', 'LA', 'P'):
@@ -93,8 +102,9 @@ class Producto(models.Model):
             img.save(buffer, format='WEBP', quality=82, method=4)
             buffer.seek(0)
 
-            nombre_base = os.path.splitext(os.path.basename(self.imagen.name))[0]
-            nuevo_nombre = f"{nombre_base}.webp"
+            nombre_raw = os.path.splitext(os.path.basename(self.imagen.name))[0]
+            nombre_base = slugify(nombre_raw)[:60] or 'prenda'
+            nuevo_nombre = f"{nombre_base}-{uuid.uuid4().hex[:8]}.webp"
             self.imagen.save(nuevo_nombre, ContentFile(buffer.read()), save=False)
 
         super().save(*args, **kwargs)
@@ -147,7 +157,7 @@ class Pedido(models.Model):
 
     @property
     def subtotal_prendas(self):
-        return max(0, self.total - self.costo_envio)
+        return max(Decimal('0.00'), self.total - self.costo_envio)
 
     @property
     def whatsapp_link(self):

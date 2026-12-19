@@ -18,7 +18,11 @@ SECRET_KEY = os.environ.get(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
+    if host.strip()
+]
 
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
@@ -101,29 +105,36 @@ SUPABASE_S3_ACCESS_KEY_ID = os.environ.get('SUPABASE_S3_ACCESS_KEY_ID')
 SUPABASE_S3_SECRET_ACCESS_KEY = os.environ.get('SUPABASE_S3_SECRET_ACCESS_KEY')
 
 if SUPABASE_S3_ACCESS_KEY_ID and SUPABASE_S3_SECRET_ACCESS_KEY:
+    SUPABASE_BUCKET_NAME = os.environ.get("SUPABASE_BUCKET_NAME", "dsclub-media")
+    SUPABASE_PUBLIC_URL = os.environ.get(
+        "SUPABASE_PUBLIC_URL",
+        f"https://mpyifntswkwowpxppiam.supabase.co/storage/v1/object/public/{SUPABASE_BUCKET_NAME}",
+    ).rstrip("/")
+    SUPABASE_CUSTOM_DOMAIN = SUPABASE_PUBLIC_URL.replace("https://", "").replace("http://", "")
+
     STORAGES = {
         "default": {
             "BACKEND": "storages.backends.s3.S3Storage",
             "OPTIONS": {
                 "access_key": SUPABASE_S3_ACCESS_KEY_ID,
                 "secret_key": SUPABASE_S3_SECRET_ACCESS_KEY,
-                "bucket_name": "dsclub-media",
+                "bucket_name": SUPABASE_BUCKET_NAME,
                 "endpoint_url": os.environ.get(
                     "SUPABASE_S3_ENDPOINT_URL",
                     "https://mpyifntswkwowpxppiam.storage.supabase.co/storage/v1/s3",
                 ),
-                "region_name": "us-west-2",
+                "region_name": os.environ.get("SUPABASE_S3_REGION_NAME", "us-west-2"),
                 "addressing_style": "path",
                 "default_acl": None,
                 "querystring_auth": False,
-                "custom_domain": "mpyifntswkwowpxppiam.supabase.co/storage/v1/object/public/dsclub-media",
+                "custom_domain": SUPABASE_CUSTOM_DOMAIN,
             },
         },
         "staticfiles": {
             "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
         },
     }
-    MEDIA_URL = "https://mpyifntswkwowpxppiam.supabase.co/storage/v1/object/public/dsclub-media/"
+    MEDIA_URL = f"{SUPABASE_PUBLIC_URL}/"
 else:
     STORAGES = {
         "default": {
@@ -141,5 +152,18 @@ UNFOLD = {
     "SITE_TITLE": "DSCLUB Admin",
     "SITE_HEADER": "DSCLUB | Gestión de Stock",
 }
+
+# Seguridad adicional automática en producción (no afecta entorno local DEBUG=True)
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    SESSION_COOKIE_HTTPONLY = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = 'same-origin'
+    X_FRAME_OPTIONS = 'DENY'
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = os.environ.get('SECURE_SSL_REDIRECT', 'False') == 'True'
+    if os.environ.get('SECURE_HSTS_SECONDS', '').isdigit():
+        SECURE_HSTS_SECONDS = int(os.environ['SECURE_HSTS_SECONDS'])
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

@@ -2,12 +2,57 @@ const PRODUCTS = typeof DJANGO_PRODUCTS !== 'undefined' ? DJANGO_PRODUCTS : [];
 const DELIVERY_FEE = typeof TARIFA_DELIVERY !== 'undefined' ? Number(TARIFA_DELIVERY) || 0 : 0;
 const PROVINCIA_FEE = typeof TARIFA_PROVINCIA !== 'undefined' ? Number(TARIFA_PROVINCIA) || 0 : 0;
 
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function safeImageUrl(url) {
+    if (typeof url !== 'string') return '';
+    const trimmed = url.trim();
+    if (trimmed.startsWith('/') || trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
+        return escapeHtml(trimmed);
+    }
+    return '';
+}
+
 let savedFavs = [];
 try {
-    savedFavs = JSON.parse(localStorage.getItem('dsclub-favorites') || '[]');
+    const parsedFavs = JSON.parse(localStorage.getItem('dsclub-favorites') || '[]');
+    savedFavs = Array.isArray(parsedFavs) ? parsedFavs : [];
 } catch (e) {
     savedFavs = [];
 }
+
+let savedCart = [];
+try {
+    const parsedCart = JSON.parse(localStorage.getItem('dsclub-cart') || '[]');
+    savedCart = Array.isArray(parsedCart) ? parsedCart : [];
+} catch (e) {
+    savedCart = [];
+}
+
+// Sincroniza carrito guardado con el catálogo actual (precios, nombres, imágenes y stock)
+savedCart = savedCart.reduce((acc, item) => {
+    if (!item || typeof item !== 'object') return acc;
+    const prod = PRODUCTS.find(p => p.id === item.id);
+    if (!prod || prod.stock <= 0) return acc;
+    const qty = Math.min(prod.stock, Math.max(1, parseInt(item.qty, 10) || 1));
+    acc.push({
+        id: prod.id,
+        name: prod.name,
+        price: prod.price,
+        image: prod.image,
+        size: String(item.size || 'ÚNICA').toUpperCase(),
+        qty,
+        maxStock: prod.stock
+    });
+    return acc;
+}, []);
 
 let state = {
     category: 'ALL',
@@ -16,7 +61,7 @@ let state = {
     sort: 'featured',
     onlyFavs: false,
     favorites: new Set(savedFavs),
-    cart: JSON.parse(localStorage.getItem('dsclub-cart') || '[]'),
+    cart: savedCart,
     activeModalProduct: null,
     selectedModalSize: null,
     selectedModalQty: 1
@@ -79,11 +124,13 @@ function renderProducts() {
     if (!gridEl) return;
     const isDark = document.documentElement.classList.contains('dark');
 
+    const searchTerm = state.search.trim().toLowerCase();
     let filtered = PRODUCTS.filter(p => {
         const matchCat = state.category === 'ALL' || p.category === state.category;
         const matchSize = state.size === 'ALL' || (Array.isArray(p.sizes) && p.sizes.includes(state.size));
-        const matchSearch = p.name.toLowerCase().includes(state.search.toLowerCase()) ||
-                            p.category.toLowerCase().includes(state.search.toLowerCase());
+        const matchSearch = !searchTerm ||
+                            p.name.toLowerCase().includes(searchTerm) ||
+                            p.category.toLowerCase().includes(searchTerm);
         const matchFav = !state.onlyFavs || state.favorites.has(p.id);
         return matchCat && matchSize && matchSearch && matchFav;
     });
@@ -118,25 +165,32 @@ function renderProducts() {
             ? `<span class="text-[11px] text-neutral-400 line-through">${formatPrice(product.old_price)}</span>`
             : '';
 
+        const safeId = Number(product.id) || 0;
+        const safeName = escapeHtml(product.name);
+        const safeTag = escapeHtml(product.tag);
+        const safeCat = escapeHtml(product.category);
+        const safeImg = safeImageUrl(product.image);
+        const safeStock = Number(product.stock) || 0;
+
         return `
             <article class="group flex flex-col">
                 <div class="relative bg-[#F3F3F3] dark:bg-[#171717] aspect-[4/5] w-full overflow-hidden transition-colors duration-300">
                     <span class="absolute top-3.5 left-3.5 z-10 bg-white/85 dark:bg-black/75 backdrop-blur-xs px-2 py-0.5 text-[11px] sm:text-xs font-bold tracking-tight uppercase text-black dark:text-white pointer-events-none">
-                        ${product.tag}
+                        ${safeTag}
                     </span>
 
-                    <button onclick="toggleFavorite(${product.id}, event)" aria-label="Guardar en favoritos"
+                    <button onclick="toggleFavorite(${safeId}, event)" aria-label="Guardar en favoritos"
                         class="absolute top-3 right-3 z-10 p-1.5 rounded-full bg-white/75 dark:bg-black/60 text-black dark:text-white hover:scale-110 transition-transform cursor-pointer">
                         <svg class="w-[18px] h-[18px]" fill="${heartFill}" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/>
                         </svg>
                     </button>
 
-                    <img src="${product.image}" alt="${product.name}" loading="lazy"
-                        onclick="openProductModal(${product.id})"
+                    <img src="${safeImg}" alt="${safeName}" loading="lazy"
+                        onclick="openProductModal(${safeId})"
                         class="w-full h-full object-contain object-center p-4 drop-shadow-sm group-hover:scale-[1.05] transition-transform duration-500 cursor-pointer">
 
-                    <button onclick="openProductModal(${product.id})"
+                    <button onclick="openProductModal(${safeId})"
                         class="absolute inset-x-3 bottom-3 bg-white/95 dark:bg-[#141414]/95 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black text-black dark:text-white py-2 text-[11px] font-semibold uppercase tracking-widest opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 cursor-pointer shadow-sm">
                         + Agregar al carrito
                     </button>
@@ -144,11 +198,11 @@ function renderProducts() {
 
                 <div class="pt-3 flex flex-col gap-1">
                     <div class="flex items-center justify-between text-[11px] text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
-                        <span>${product.category}</span>
-                        <span>${product.stock} disp.</span>
+                        <span>${safeCat}</span>
+                        <span>${safeStock} disp.</span>
                     </div>
-                    <h2 onclick="openProductModal(${product.id})" class="text-xs sm:text-[13px] font-medium text-neutral-900 dark:text-neutral-100 group-hover:underline cursor-pointer line-clamp-1">
-                        ${product.name}
+                    <h2 onclick="openProductModal(${safeId})" class="text-xs sm:text-[13px] font-medium text-neutral-900 dark:text-neutral-100 group-hover:underline cursor-pointer line-clamp-1">
+                        ${safeName}
                     </h2>
                     <div class="flex items-baseline gap-2">
                         <p class="text-xs sm:text-[13px] font-semibold text-black dark:text-white">${formatPrice(product.price)}</p>
@@ -221,18 +275,18 @@ function renderModalSizes() {
     if (!sizesContainer) return;
 
     const sizesList = Array.isArray(product.sizes) && product.sizes.length > 0 ? product.sizes : ['ÚNICA'];
-    sizesContainer.innerHTML = sizesList.map(s => {
+    sizesContainer.innerHTML = '';
+    sizesList.forEach(s => {
         const isSelected = s === state.selectedModalSize;
-        const activeClasses = isSelected
-            ? 'bg-black dark:bg-white text-white dark:text-black border-black dark:border-white'
-            : 'border-neutral-300 dark:border-neutral-700 text-black dark:text-white hover:border-black dark:hover:border-white';
-        return `
-            <button type="button" onclick="selectModalSize('${s}')"
-                class="border ${activeClasses} px-3.5 py-2 text-xs font-bold uppercase transition-colors cursor-pointer">
-                ${s}
-            </button>
-        `;
-    }).join('');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isSelected
+            ? 'border bg-black dark:bg-white text-white dark:text-black border-black dark:border-white px-3.5 py-2 text-xs font-bold uppercase transition-colors cursor-pointer'
+            : 'border border-neutral-300 dark:border-neutral-700 text-black dark:text-white hover:border-black dark:hover:border-white px-3.5 py-2 text-xs font-bold uppercase transition-colors cursor-pointer';
+        btn.textContent = s;
+        btn.addEventListener('click', () => window.selectModalSize(s));
+        sizesContainer.appendChild(btn);
+    });
 }
 
 window.selectModalSize = function(size) {
@@ -355,19 +409,23 @@ function renderCart() {
         container.innerHTML = state.cart.map((item, idx) => {
             const subtotal = item.price * item.qty;
             subtotalPrendas += subtotal;
+            const safeName = escapeHtml(item.name);
+            const safeSize = escapeHtml(item.size);
+            const safeImg = safeImageUrl(item.image);
+            const safeQty = Number(item.qty) || 1;
             return `
                 <div class="flex gap-3.5 pb-4 border-b border-neutral-100 dark:border-neutral-800">
-                    <img src="${item.image}" alt="${item.name}" class="w-16 h-20 object-contain p-1 bg-neutral-100 dark:bg-neutral-800 shrink-0">
+                    <img src="${safeImg}" alt="${safeName}" class="w-16 h-20 object-contain p-1 bg-neutral-100 dark:bg-neutral-800 shrink-0">
                     <div class="flex-1 min-w-0">
                         <div class="flex items-start justify-between gap-2">
-                            <h3 class="text-xs font-bold uppercase truncate">${item.name}</h3>
+                            <h3 class="text-xs font-bold uppercase truncate">${safeName}</h3>
                             <button onclick="removeCartItem(${idx})" class="text-[11px] text-neutral-400 hover:text-red-500 cursor-pointer">✕</button>
                         </div>
-                        <p class="text-[11px] text-neutral-500 mt-0.5">Talla: <strong class="text-black dark:text-white">${item.size}</strong></p>
+                        <p class="text-[11px] text-neutral-500 mt-0.5">Talla: <strong class="text-black dark:text-white">${safeSize}</strong></p>
                         <div class="flex items-center justify-between mt-2">
                             <div class="inline-flex items-center border border-neutral-200 dark:border-neutral-700">
                                 <button onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 text-xs font-bold cursor-pointer">-</button>
-                                <span class="w-7 text-center text-xs font-semibold">${item.qty}</span>
+                                <span class="w-7 text-center text-xs font-semibold">${safeQty}</span>
                                 <button onclick="updateCartQty(${idx}, 1)" class="w-6 h-6 text-xs font-bold cursor-pointer">+</button>
                             </div>
                             <span class="text-xs font-bold">${formatPrice(subtotal)}</span>
@@ -477,9 +535,33 @@ if (pagoSelect && pagoInfoBox) {
 const copyYapeBtn = document.getElementById('copy-yape-btn');
 if (copyYapeBtn) {
     copyYapeBtn.addEventListener('click', () => {
-        navigator.clipboard.writeText('987532146');
-        copyYapeBtn.textContent = '¡Copiado!';
-        setTimeout(() => { copyYapeBtn.textContent = 'Copiar número'; }, 2000);
+        const markCopied = () => {
+            copyYapeBtn.textContent = '¡Copiado!';
+            setTimeout(() => { copyYapeBtn.textContent = 'Copiar número'; }, 2000);
+        };
+        const fallbackCopy = () => {
+            const temp = document.createElement('textarea');
+            temp.value = '987532146';
+            temp.setAttribute('readonly', '');
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                markCopied();
+            } catch (e) {
+                copyYapeBtn.textContent = '987532146';
+            } finally {
+                document.body.removeChild(temp);
+            }
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText('987532146').then(markCopied).catch(fallbackCopy);
+        } else {
+            fallbackCopy();
+        }
     });
 }
 
@@ -564,11 +646,17 @@ if (sendWhatsappBtn) {
             });
 
             const data = await res.json();
-            if (data.ok && data.whatsapp_url) {
+            const isSafeWhatsapp = typeof data.whatsapp_url === 'string' && data.whatsapp_url.startsWith('https://wa.me/');
+            if (data.ok && isSafeWhatsapp) {
                 state.cart = [];
                 saveCart();
                 closeAllOverlays();
-                window.open(data.whatsapp_url, '_blank');
+                const popup = window.open(data.whatsapp_url, '_blank', 'noopener,noreferrer');
+                if (!popup) {
+                    if (confirm(`Pedido ${data.codigo || ''} registrado. ¿Abrir WhatsApp ahora para enviar tu comprobante?`)) {
+                        window.location.href = data.whatsapp_url;
+                    }
+                }
             } else {
                 alert(data.error || 'Ocurrió un problema al procesar el pedido.');
             }

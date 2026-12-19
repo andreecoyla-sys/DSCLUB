@@ -1,13 +1,15 @@
 ﻿import json
+from collections import defaultdict
 from urllib.parse import quote
 from decimal import Decimal, InvalidOperation
 from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import user_passes_test
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Sum
 from django.db.models.deletion import ProtectedError
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from .models import Producto, Categoria, Pedido, DetallePedido
 
@@ -16,6 +18,58 @@ WHATSAPP_TIENDA = '51987532146'
 
 TARIFA_DELIVERY = Decimal('0.00')
 TARIFA_PROVINCIA = Decimal('0.00')
+
+MAX_ITEMS_PEDIDO = 50
+MAX_QTY_POR_ITEM = 99
+MAX_UPLOAD_SIZE_BYTES = 15 * 1024 * 1024
+
+ENTREGAS_VALIDAS = {'Delivery', 'Recojo en tienda', 'Envío provincia'}
+METODOS_PAGO_VALIDOS = {k for k, _ in Pedido.METODOS_PAGO}
+ETIQUETAS_VALIDAS = {k for k, _ in Producto.ETIQUETAS}
+ESTADOS_FILTRO_VALIDOS = {'ACTIVOS', 'ALL', 'PENDIENTE', 'EMPACADO', 'ENTREGADO', 'CANCELADO'}
+
+panel_required = user_passes_test(
+    lambda u: u.is_active and u.is_staff,
+    login_url='/admin/login/',
+)
+
+
+def _safe_referer(request, fallback):
+    referer = request.META.get('HTTP_REFERER', '')
+    if referer and url_has_allowed_host_and_scheme(
+        url=referer,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return referer
+    return fallback
+
+
+def _clean_str(value, max_len):
+    if not isinstance(value, str):
+        return ''
+    return value.strip()[:max_len]
+
+
+def _parse_int(value):
+    if isinstance(value, bool):
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _parse_decimal(raw):
+    if raw is None:
+        return None
+    try:
+        val = Decimal(str(raw).strip().replace(',', '.'))
+    except (InvalidOperation, ValueError):
+        return None
+    if not val.is_finite():
+        return None
+    return val
 
 
 def asegurar_categorias_base():
@@ -35,7 +89,7 @@ def _combinar_tallas(tallas_check, tallas_extra_raw):
             t_clean = t.strip().upper()
             if t_clean and t_clean not in resultado:
                 resultado.append(t_clean)
-    return ', '.join(resultado) if resultado else 'ÚNICA'
+    return (', '.join(resultado) if resultado else 'ÚNICA')[:50]
 
 
 def inicio(request):
@@ -87,24 +141,33 @@ def inicio(request):
 def crear_pedido(request):
     try:
         payload = json.loads(request.body)
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, UnicodeDecodeError):
         return JsonResponse({'ok': False, 'error': 'Datos inválidos'}, status=400)
 
-    cliente_nombre = payload.get('nombre', '').strip()
-    cliente_telefono = payload.get('telefono', '').strip()
-    tipo_entrega = payload.get('entrega', 'Delivery').strip()
-    direccion = payload.get('direccion', '').strip()
-    provincia = payload.get('provincia', '').strip()
-    agencia = payload.get('agencia', '').strip()
-    dni = payload.get('dni', '').strip()
-    metodo_pago = payload.get('pago', 'YAPE / PLIN').strip()
-    notas = payload.get('notas', '').strip()
+    if not isinstance(payload, dict):
+        return JsonResponse({'ok': False, 'error': 'Datos inválidos'}, status=400)
+
+    cliente_nombre = _clean_str(payload.get('nombre', ''), 120)
+    cliente_telefono = _clean_str(payload.get('telefono', ''), 30)
+    tipo_entrega = _clean_str(payload.get('entrega', 'Delivery'), 40) or 'Delivery'
+    direccion = _clean_str(payload.get('direccion', ''), 300)
+    provincia = _clean_str(payload.get('provincia', ''), 120)
+    agencia = _clean_str(payload.get('agencia', ''), 60)
+    dni = _clean_str(payload.get('dni', ''), 15)
+    metodo_pago = _clean_str(payload.get('pago', 'YAPE / PLIN'), 30) or 'YAPE / PLIN'
+    notas = _clean_str(payload.get('notas', ''), 500)
     items = payload.get('items', [])
 
     if not cliente_nombre:
         return JsonResponse({'ok': False, 'error': 'Por favor ingresa tu nombre.'}, status=400)
-    if not items:
+    if not isinstance(items, list) or not items:
         return JsonResponse({'ok': False, 'error': 'Tu carrito está vacío.'}, status=400)
+    if len(items) > MAX_ITEMS_PEDIDO:
+        return JsonResponse({'ok': False, 'error': 'Demasiadas prendas en un solo pedido.'}, status=400)
+    if tipo_entrega not in ENTREGAS_VALIDAS:
+        return JsonResponse({'ok': False, 'error': 'Tipo de entrega inválido.'}, status=400)
+    if metodo_pago not in METODOS_PAGO_VALIDOS:
+        return JsonResponse({'ok': False, 'error': 'Método de pago inválido.'}, status=400)
 
     if tipo_entrega == 'Envío provincia':
         costo_envio = TARIFA_PROVINCIA
@@ -123,31 +186,57 @@ def crear_pedido(request):
         costo_envio = TARIFA_DELIVERY
         destino_final = direccion
 
+    parsed_items = []
+    product_ids = set()
+    for item in items:
+        if not isinstance(item, dict):
+            return JsonResponse({'ok': False, 'error': 'Formato de prenda inválido.'}, status=400)
+
+        prod_id = _parse_int(item.get('id'))
+        cantidad = _parse_int(item.get('qty', 1))
+        if prod_id is None or prod_id <= 0:
+            return JsonResponse({
+                'ok': False,
+                'error': 'Una de las prendas de tu carrito ya no está disponible.'
+            }, status=400)
+        if cantidad is None or cantidad < 1 or cantidad > MAX_QTY_POR_ITEM:
+            return JsonResponse({'ok': False, 'error': 'Cantidad inválida en el carrito.'}, status=400)
+
+        talla = _clean_str(item.get('size', 'ÚNICA'), 20).upper() or 'ÚNICA'
+        parsed_items.append((prod_id, talla, cantidad))
+        product_ids.add(prod_id)
+
     with transaction.atomic():
+        productos_map = {
+            p.id: p
+            for p in Producto.objects.select_for_update()
+            .filter(pk__in=sorted(product_ids), activo=True)
+        }
+
         items_validados = []
-        for item in items:
-            prod = Producto.objects.filter(pk=item.get('id'), activo=True).first()
-            cantidad = max(1, int(item.get('qty', 1)))
-            talla = str(item.get('size', 'ÚNICA')).upper()
+        cantidades_por_producto = defaultdict(int)
+        for prod_id, talla, cantidad in parsed_items:
+            prod = productos_map.get(prod_id)
+            if not prod:
+                return JsonResponse({
+                    'ok': False,
+                    'error': 'Una de las prendas de tu carrito ya no está disponible. Actualiza la página.'
+                }, status=400)
 
-            if prod:
-                if prod.stock <= 0:
-                    return JsonResponse({
-                        'ok': False,
-                        'error': f'Lo sentimos, "{prod.nombre}" acaba de agotarse.'
-                    }, status=400)
-                if cantidad > prod.stock:
-                    return JsonResponse({
-                        'ok': False,
-                        'error': f'Solo quedan {prod.stock} unidades disponibles de "{prod.nombre}".'
-                    }, status=400)
-                nombre_prod = prod.nombre
-                precio_unit = prod.precio
-            else:
-                nombre_prod = str(item.get('name', 'Prenda'))
-                precio_unit = Decimal(str(item.get('price', 0)))
+            if prod.stock <= 0:
+                return JsonResponse({
+                    'ok': False,
+                    'error': f'Lo sentimos, "{prod.nombre}" acaba de agotarse.'
+                }, status=400)
 
-            items_validados.append((prod, nombre_prod, talla, cantidad, precio_unit))
+            cantidades_por_producto[prod.id] += cantidad
+            if cantidades_por_producto[prod.id] > prod.stock:
+                return JsonResponse({
+                    'ok': False,
+                    'error': f'Solo quedan {prod.stock} unidades disponibles de "{prod.nombre}".'
+                }, status=400)
+
+            items_validados.append((prod, prod.nombre, talla, cantidad, prod.precio))
 
         pedido = Pedido.objects.create(
             cliente_nombre=cliente_nombre,
@@ -179,7 +268,7 @@ def crear_pedido(request):
 
         total_final = subtotal_prendas + costo_envio
         pedido.total = total_final
-        pedido.save()
+        pedido.save(update_fields=['total'])
 
     detalle_texto = "\n".join(lineas_wpp)
     bloque_tel = f"\n*Teléfono:* {cliente_telefono}" if cliente_telefono else ""
@@ -235,7 +324,7 @@ def crear_pedido(request):
     })
 
 
-@login_required(login_url='/admin/login/')
+@panel_required
 def panel_lista(request):
     asegurar_categorias_base()
     cat_id = request.GET.get('cat', 'ALL')
@@ -253,9 +342,11 @@ def panel_lista(request):
     })
 
 
-@login_required(login_url='/admin/login/')
+@panel_required
 def panel_pedidos(request):
     estado = request.GET.get('estado', 'ACTIVOS')
+    if estado not in ESTADOS_FILTRO_VALIDOS:
+        estado = 'ACTIVOS'
     pedidos = Pedido.objects.prefetch_related('items').all()
 
     if estado == 'ACTIVOS':
@@ -279,21 +370,21 @@ def panel_pedidos(request):
     })
 
 
-@login_required(login_url='/admin/login/')
+@panel_required
 @require_POST
 def panel_pedido_pago(request, pk):
     pedido = get_object_or_404(Pedido, pk=pk)
     pedido.pagado = not pedido.pagado
-    pedido.save()
+    pedido.save(update_fields=['pagado'])
     estado_txt = "PAGADO (Verificado)" if pedido.pagado else "POR VERIFICAR"
     messages.success(request, f'Pago de {pedido.codigo} marcado como {estado_txt}.')
-    return redirect(request.META.get('HTTP_REFERER') or 'panel_pedidos')
+    return redirect(_safe_referer(request, 'panel_pedidos'))
 
 
-@login_required(login_url='/admin/login/')
+@panel_required
 @require_POST
 def panel_pedido_estado(request, pk, nuevo_estado):
-    next_url = request.META.get('HTTP_REFERER') or 'panel_pedidos'
+    next_url = _safe_referer(request, 'panel_pedidos')
 
     if nuevo_estado == 'ELIMINAR':
         pedido = get_object_or_404(Pedido, pk=pk)
@@ -311,31 +402,33 @@ def panel_pedido_estado(request, pk, nuevo_estado):
             if nuevo_estado in {'EMPACADO', 'ENTREGADO'} and not pedido.stock_descontado:
                 for item in pedido.items.select_related('producto').all():
                     if item.producto:
-                        item.producto.stock = max(0, item.producto.stock - item.cantidad)
-                        item.producto.save()
+                        prod = Producto.objects.select_for_update().get(pk=item.producto_id)
+                        prod.stock = max(0, prod.stock - item.cantidad)
+                        prod.save(update_fields=['stock'])
                 pedido.stock_descontado = True
 
             elif nuevo_estado == 'CANCELADO' and pedido.stock_descontado:
                 for item in pedido.items.select_related('producto').all():
                     if item.producto:
-                        item.producto.stock += item.cantidad
-                        item.producto.save()
+                        prod = Producto.objects.select_for_update().get(pk=item.producto_id)
+                        prod.stock += item.cantidad
+                        prod.save(update_fields=['stock'])
                 pedido.stock_descontado = False
 
             pedido.estado = nuevo_estado
-            pedido.save()
+            pedido.save(update_fields=['estado', 'stock_descontado'])
             messages.success(request, f'Pedido {pedido.codigo} actualizado a {pedido.get_estado_display()}.')
 
     return redirect(next_url)
 
 
-@login_required(login_url='/admin/login/')
+@panel_required
 def panel_categorias(request):
     asegurar_categorias_base()
     if request.method == 'POST':
         accion = request.POST.get('accion', 'crear')
         if accion == 'crear':
-            nombre = request.POST.get('nombre', '').strip().upper()
+            nombre = request.POST.get('nombre', '').strip().upper()[:50]
             if not nombre:
                 messages.error(request, 'Escribe el nombre de la categoría.')
             elif Categoria.objects.filter(nombre=nombre).exists():
@@ -359,55 +452,64 @@ def panel_categorias(request):
     })
 
 
-@login_required(login_url='/admin/login/')
+@panel_required
 def panel_crear(request):
     asegurar_categorias_base()
     categorias = Categoria.objects.all()
 
     if request.method == 'POST':
-        nombre = request.POST.get('nombre', '').strip()
-        categoria_id = request.POST.get('categoria')
+        nombre = request.POST.get('nombre', '').strip()[:150]
+        categoria_id = _parse_int(request.POST.get('categoria'))
         etiqueta = request.POST.get('etiqueta', 'NEW IN')
-        precio_raw = request.POST.get('precio', '0').replace(',', '.')
-        precio_ant_raw = request.POST.get('precio_anterior', '').strip().replace(',', '.')
-        stock = int(request.POST.get('stock', 1) or 0)
+        if etiqueta not in ETIQUETAS_VALIDAS:
+            etiqueta = 'NEW IN'
+        precio = _parse_decimal(request.POST.get('precio', ''))
+        precio_ant_raw = request.POST.get('precio_anterior', '').strip()
+        stock = _parse_int(request.POST.get('stock', 1) or 0)
         tallas_sel = request.POST.getlist('tallas')
         tallas_extra = request.POST.get('tallas_personalizadas', '')
         descripcion = request.POST.get('descripcion', '').strip()
         activo = request.POST.get('activo') == 'on'
         imagen = request.FILES.get('imagen')
 
-        try:
-            precio = Decimal(precio_raw)
-        except InvalidOperation:
-            precio = Decimal('0.00')
-
         precio_anterior = None
+        precio_anterior_invalido = False
         if precio_ant_raw:
-            try:
-                precio_anterior = Decimal(precio_ant_raw)
-            except InvalidOperation:
-                precio_anterior = None
+            precio_anterior = _parse_decimal(precio_ant_raw)
+            if precio_anterior is None or precio_anterior < 0:
+                precio_anterior_invalido = True
 
-        categoria_obj = Categoria.objects.filter(pk=categoria_id).first()
+        categoria_obj = Categoria.objects.filter(pk=categoria_id).first() if categoria_id else None
 
         if not nombre or not imagen or not categoria_obj:
             messages.error(request, 'El nombre, categoría y foto de la prenda son obligatorios.')
+        elif imagen.size > MAX_UPLOAD_SIZE_BYTES:
+            messages.error(request, 'La foto supera el tamaño máximo permitido (15 MB).')
+        elif precio is None or precio < 0:
+            messages.error(request, 'Ingresa un precio válido.')
+        elif precio_anterior_invalido:
+            messages.error(request, 'Ingresa un precio anterior válido.')
+        elif stock is None or stock < 0:
+            messages.error(request, 'Ingresa un stock válido.')
         else:
-            Producto.objects.create(
-                nombre=nombre,
-                categoria=categoria_obj,
-                etiqueta=etiqueta,
-                precio=precio,
-                precio_anterior=precio_anterior,
-                stock=max(0, stock),
-                tallas=_combinar_tallas(tallas_sel, tallas_extra),
-                imagen=imagen,
-                descripcion=descripcion,
-                activo=activo,
-            )
-            messages.success(request, f'Prenda "{nombre}" publicada en el catálogo.')
-            return redirect('panel_lista')
+            try:
+                Producto.objects.create(
+                    nombre=nombre,
+                    categoria=categoria_obj,
+                    etiqueta=etiqueta,
+                    precio=precio,
+                    precio_anterior=precio_anterior,
+                    stock=stock,
+                    tallas=_combinar_tallas(tallas_sel, tallas_extra),
+                    imagen=imagen,
+                    descripcion=descripcion,
+                    activo=activo,
+                )
+            except ValueError as exc:
+                messages.error(request, str(exc))
+            else:
+                messages.success(request, f'Prenda "{nombre}" publicada en el catálogo.')
+                return redirect('panel_lista')
 
     return render(request, 'catalogo/panel_form.html', {
         'producto': None,
@@ -419,46 +521,68 @@ def panel_crear(request):
     })
 
 
-@login_required(login_url='/admin/login/')
+@panel_required
 def panel_editar(request, pk):
     producto = get_object_or_404(Producto, pk=pk)
     categorias = Categoria.objects.all()
 
     if request.method == 'POST':
-        producto.nombre = request.POST.get('nombre', producto.nombre).strip()
-        cat_id = request.POST.get('categoria')
-        if cat_id:
-            producto.categoria_id = int(cat_id)
-        producto.etiqueta = request.POST.get('etiqueta', producto.etiqueta)
-        producto.stock = max(0, int(request.POST.get('stock', producto.stock) or 0))
+        nombre = request.POST.get('nombre', producto.nombre).strip()[:150]
+        cat_id = _parse_int(request.POST.get('categoria'))
+        etiqueta = request.POST.get('etiqueta', producto.etiqueta)
+        if etiqueta not in ETIQUETAS_VALIDAS:
+            etiqueta = producto.etiqueta
+        stock = _parse_int(request.POST.get('stock', producto.stock) or 0)
         tallas_sel = request.POST.getlist('tallas')
         tallas_extra = request.POST.get('tallas_personalizadas', '')
-        producto.tallas = _combinar_tallas(tallas_sel, tallas_extra)
-        producto.descripcion = request.POST.get('descripcion', '').strip()
-        producto.activo = request.POST.get('activo') == 'on'
+        descripcion = request.POST.get('descripcion', '').strip()
+        activo = request.POST.get('activo') == 'on'
 
-        try:
-            producto.precio = Decimal(request.POST.get('precio', str(producto.precio)).replace(',', '.'))
-        except InvalidOperation:
-            pass
-
-        precio_ant_raw = request.POST.get('precio_anterior', '').strip().replace(',', '.')
+        precio = _parse_decimal(request.POST.get('precio', str(producto.precio)))
+        precio_ant_raw = request.POST.get('precio_anterior', '').strip()
+        precio_anterior = None
+        precio_anterior_invalido = False
         if precio_ant_raw:
-            try:
-                producto.precio_anterior = Decimal(precio_ant_raw)
-            except InvalidOperation:
-                pass
+            precio_anterior = _parse_decimal(precio_ant_raw)
+            if precio_anterior is None or precio_anterior < 0:
+                precio_anterior_invalido = True
+
+        nueva_imagen = request.FILES.get('imagen')
+        categoria_obj = Categoria.objects.filter(pk=cat_id).first() if cat_id else None
+
+        if not nombre:
+            messages.error(request, 'El nombre de la prenda es obligatorio.')
+        elif cat_id is not None and not categoria_obj:
+            messages.error(request, 'La categoría seleccionada no existe.')
+        elif precio is None or precio < 0:
+            messages.error(request, 'Ingresa un precio válido.')
+        elif precio_anterior_invalido:
+            messages.error(request, 'Ingresa un precio anterior válido.')
+        elif stock is None or stock < 0:
+            messages.error(request, 'Ingresa un stock válido.')
+        elif nueva_imagen and nueva_imagen.size > MAX_UPLOAD_SIZE_BYTES:
+            messages.error(request, 'La foto supera el tamaño máximo permitido (15 MB).')
         else:
-            producto.precio_anterior = None
+            producto.nombre = nombre
+            if categoria_obj:
+                producto.categoria = categoria_obj
+            producto.etiqueta = etiqueta
+            producto.stock = stock
+            producto.tallas = _combinar_tallas(tallas_sel, tallas_extra)
+            producto.descripcion = descripcion
+            producto.activo = activo
+            producto.precio = precio
+            producto.precio_anterior = precio_anterior
+            if nueva_imagen:
+                producto.imagen = nueva_imagen
 
-        if request.FILES.get('imagen'):
-            if producto.imagen:
-                producto.imagen.delete(save=False)
-            producto.imagen = request.FILES['imagen']
-
-        producto.save()
-        messages.success(request, f'Cambios guardados en "{producto.nombre}".')
-        return redirect('panel_lista')
+            try:
+                producto.save()
+            except ValueError as exc:
+                messages.error(request, str(exc))
+            else:
+                messages.success(request, f'Cambios guardados en "{producto.nombre}".')
+                return redirect('panel_lista')
 
     tallas_actuales = producto.lista_tallas()
     tallas_custom = [t for t in tallas_actuales if t not in TALLAS_BASE]
@@ -473,27 +597,28 @@ def panel_editar(request, pk):
     })
 
 
-@login_required(login_url='/admin/login/')
+@panel_required
+@require_POST
 def panel_stock_rapido(request, pk, accion):
-    if request.method == 'POST':
-        producto = get_object_or_404(Producto, pk=pk)
+    with transaction.atomic():
+        producto = get_object_or_404(Producto.objects.select_for_update(), pk=pk)
         if accion == 'sumar':
             producto.stock += 1
+            producto.save(update_fields=['stock'])
         elif accion == 'restar' and producto.stock > 0:
             producto.stock -= 1
+            producto.save(update_fields=['stock'])
         elif accion == 'toggle':
             producto.activo = not producto.activo
-        producto.save()
-    return redirect(request.META.get('HTTP_REFERER') or 'panel_lista')
+            producto.save(update_fields=['activo'])
+    return redirect(_safe_referer(request, 'panel_lista'))
 
 
-@login_required(login_url='/admin/login/')
+@panel_required
+@require_POST
 def panel_eliminar(request, pk):
-    if request.method == 'POST':
-        producto = get_object_or_404(Producto, pk=pk)
-        nombre = producto.nombre
-        if producto.imagen:
-            producto.imagen.delete(save=False)
-        producto.delete()
-        messages.success(request, f'Se eliminó "{nombre}".')
-    return redirect(request.META.get('HTTP_REFERER') or 'panel_lista')
+    producto = get_object_or_404(Producto, pk=pk)
+    nombre = producto.nombre
+    producto.delete()
+    messages.success(request, f'Se eliminó "{nombre}".')
+    return redirect(_safe_referer(request, 'panel_lista'))

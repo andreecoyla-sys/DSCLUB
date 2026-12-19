@@ -50,7 +50,7 @@
                         <span class="font-bold text-sm uppercase">{{ cat.nombre }}</span>
                         <span class="text-[11px] text-neutral-400 ml-2">({{ cat.productos.count }} prendas)</span>
                     </div>
-                    <form method="post" onsubmit="return confirm('¿Borrar la categoría {{ cat.nombre }}?');">
+                    <form method="post" onsubmit="return confirm('¿Borrar la categoría {{ cat.nombre|escapejs }}?');">
                         {% csrf_token %}
                         <input type="hidden" name="accion" value="eliminar">
                         <input type="hidden" name="cat_id" value="{{ cat.id }}">
