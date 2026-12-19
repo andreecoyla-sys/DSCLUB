@@ -7,6 +7,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23000000'/><text x='50' y='67' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='48' fill='%23ffffff' text-anchor='middle' letter-spacing='-2'>DS</text></svg>">
+    <!-- Cropper.js -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js" defer></script>
     <style>body { font-family: 'Inter', sans-serif; }</style>
 </head>
 <body class="bg-neutral-50 text-neutral-900 min-h-screen pb-16">
@@ -50,7 +53,13 @@
                     <div class="flex-1">
                         <input type="file" name="imagen" id="imagen-input" accept="image/*" {% if not producto %}required{% endif %}
                             class="block w-full text-xs text-neutral-600 file:mr-4 file:py-2.5 file:px-4 file:border-0 file:text-xs file:font-bold file:uppercase file:bg-black file:text-white hover:file:bg-neutral-800 cursor-pointer">
-                        <p id="status-foto" class="text-[11px] text-neutral-400 mt-2">La foto se subirá intacta tal como la preparaste, sin recortes ni alteraciones de color.</p>
+                        
+                        <button type="button" id="btn-abrir-recorte"
+                            class="mt-3 px-4 py-2 border border-black text-xs font-bold uppercase tracking-wider hover:bg-black hover:text-white transition cursor-pointer {% if not producto or not producto.imagen %}hidden{% endif %}">
+                            Recortar foto
+                        </button>
+
+                        <p id="status-foto" class="text-[11px] text-neutral-400 mt-2">Puedes subir una foto nueva o recortar la actual antes de guardar.</p>
                     </div>
                 </div>
             </div>
@@ -155,65 +164,156 @@
         </form>
     </main>
 
+    <!-- Modal de Recorte -->
+    <div id="crop-modal" class="fixed inset-0 z-50 hidden bg-black/80 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider">Recortar imagen</h3>
+                <button type="button" id="btn-cerrar-recorte" class="text-xl leading-none px-2 hover:text-neutral-500 cursor-pointer">×</button>
+            </div>
+
+            <div class="w-full h-80 sm:h-96 bg-neutral-100 overflow-hidden flex items-center justify-center">
+                <img id="crop-target" src="" alt="Vista para recortar" class="max-w-full max-h-full block">
+            </div>
+
+            <!-- Proporciones rápidas -->
+            <div class="flex flex-wrap gap-2 mt-3">
+                <button type="button" data-ratio="0.8" class="crop-ratio-btn px-3 py-1.5 text-xs border border-black bg-black text-white font-semibold cursor-pointer">4:5 Catálogo</button>
+                <button type="button" data-ratio="1" class="crop-ratio-btn px-3 py-1.5 text-xs border border-neutral-300 font-semibold cursor-pointer">1:1 Cuadrado</button>
+                <button type="button" data-ratio="NaN" class="crop-ratio-btn px-3 py-1.5 text-xs border border-neutral-300 font-semibold cursor-pointer">Libre</button>
+            </div>
+
+            <div class="flex justify-end gap-2 mt-4">
+                <button type="button" id="btn-cancelar-recorte"
+                    class="px-4 py-2 text-xs font-bold uppercase border border-neutral-300 hover:border-black cursor-pointer">
+                    Cancelar
+                </button>
+                <button type="button" id="btn-aplicar-recorte"
+                    class="px-4 py-2 text-xs font-bold uppercase bg-black text-white hover:bg-neutral-800 cursor-pointer">
+                    Aplicar recorte
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const input = document.getElementById('imagen-input');
         const preview = document.getElementById('preview-img');
         const placeholder = document.getElementById('preview-placeholder');
         const statusFoto = document.getElementById('status-foto');
 
-        input.addEventListener('change', async (e) => {
+        const modal = document.getElementById('crop-modal');
+        const cropTarget = document.getElementById('crop-target');
+        const btnAbrir = document.getElementById('btn-abrir-recorte');
+        const btnCerrar = document.getElementById('btn-cerrar-recorte');
+        const btnCancelar = document.getElementById('btn-cancelar-recorte');
+        const btnAplicar = document.getElementById('btn-aplicar-recorte');
+        const ratioBtns = document.querySelectorAll('.crop-ratio-btn');
+
+        let cropper = null;
+        let currentFileName = 'prenda_recortada.webp';
+
+        function abrirModalConSrc(src) {
+            if (!src) return;
+            cropTarget.src = src;
+            modal.classList.remove('hidden');
+
+            if (cropper) cropper.destroy();
+            cropper = new Cropper(cropTarget, {
+                aspectRatio: 4 / 5,
+                viewMode: 1,
+                autoCropArea: 0.9,
+                background: false,
+                responsive: true,
+            });
+        }
+
+        function cerrarModal() {
+            modal.classList.add('hidden');
+            if (cropper) {
+                cropper.destroy();
+                cropper = null;
+            }
+        }
+
+        // Al seleccionar una foto nueva
+        input.addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
 
-            preview.src = URL.createObjectURL(file);
+            currentFileName = file.name.replace(/\.[^.]+$/, '') + '.webp';
+            const objectUrl = URL.createObjectURL(file);
+
+            preview.src = objectUrl;
             preview.classList.remove('hidden');
             if (placeholder) placeholder.classList.add('hidden');
+            btnAbrir.classList.remove('hidden');
 
-            // Si la imagen es muy pesada (> 1.5 MB) o mayor a 1400px, solo reduce su peso manteniendo intacto el encuadre y fondo
-            if (file.size > 1500000) {
-                try {
-                    const optimizada = await optimizarPesoSinRecortar(file, 1400, 0.88);
-                    const dt = new DataTransfer();
-                    dt.items.add(optimizada);
-                    input.files = dt.files;
-                    statusFoto.textContent = `Foto lista tal cual (${Math.round(optimizada.size / 1024)} KB, sin recortes).`;
-                } catch (_) {
-                    statusFoto.textContent = `Foto original seleccionada (${Math.round(file.size / 1024)} KB).`;
-                }
-            } else {
-                statusFoto.textContent = `Foto original seleccionada (${Math.round(file.size / 1024)} KB, sin recortes).`;
-            }
+            statusFoto.textContent = `Foto seleccionada (${Math.round(file.size / 1024)} KB).`;
             statusFoto.classList.remove('text-neutral-400');
             statusFoto.classList.add('text-emerald-600', 'font-medium');
+
+            // Abre el recortador automáticamente al elegir una foto
+            const reader = new FileReader();
+            reader.onload = (ev) => abrirModalConSrc(ev.target.result);
+            reader.readAsDataURL(file);
         });
 
-        function optimizarPesoSinRecortar(file, maxSide, quality) {
-            return new Promise((resolve, reject) => {
-                const img = new Image();
-                img.onload = () => {
-                    let w = img.width;
-                    let h = img.height;
-                    if (w > maxSide || h > maxSide) {
-                        const ratio = Math.min(maxSide / w, maxSide / h);
-                        w = Math.round(w * ratio);
-                        h = Math.round(h * ratio);
-                    }
-                    const canvas = document.createElement('canvas');
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
+        // Botón "Recortar foto" (permite recortar la actual o la recién elegida)
+        btnAbrir.addEventListener('click', () => {
+            const srcActual = preview.getAttribute('src');
+            if (srcActual) {
+                abrirModalConSrc(srcActual);
+            }
+        });
 
-                    const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
-                    canvas.toBlob((blob) => {
-                        if (!blob) return reject();
-                        resolve(new File([blob], file.name, { type: mime }));
-                    }, mime, quality);
-                };
-                img.onerror = reject;
-                img.src = URL.createObjectURL(file);
+        // Cambiar proporción (4:5, 1:1, Libre)
+        ratioBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                ratioBtns.forEach((b) => {
+                    b.classList.remove('bg-black', 'text-white', 'border-black');
+                    b.classList.add('border-neutral-300');
+                });
+                btn.classList.add('bg-black', 'text-white', 'border-black');
+                btn.classList.remove('border-neutral-300');
+                if (cropper) cropper.setAspectRatio(parseFloat(btn.dataset.ratio));
             });
-        }
+        });
+
+        // Aplicar recorte y reemplazar el archivo dentro del input
+        btnAplicar.addEventListener('click', () => {
+            if (!cropper) return;
+
+            const canvas = cropper.getCroppedCanvas({
+                maxWidth: 1000,
+                maxHeight: 1250,
+                imageSmoothingEnabled: true,
+                imageSmoothingQuality: 'high',
+            });
+
+            canvas.toBlob((blob) => {
+                if (!blob) return;
+                const croppedFile = new File([blob], currentFileName, { type: 'image/webp' });
+
+                const dt = new DataTransfer();
+                dt.items.add(croppedFile);
+                input.files = dt.files;
+
+                preview.src = URL.createObjectURL(croppedFile);
+                preview.classList.remove('hidden');
+                if (placeholder) placeholder.classList.add('hidden');
+                btnAbrir.classList.remove('hidden');
+
+                statusFoto.textContent = `Recorte listo (${Math.round(croppedFile.size / 1024)} KB, WebP).`;
+                statusFoto.classList.remove('text-neutral-400');
+                statusFoto.classList.add('text-emerald-600', 'font-medium');
+
+                cerrarModal();
+            }, 'image/webp', 0.9);
+        });
+
+        btnCerrar.addEventListener('click', cerrarModal);
+        btnCancelar.addEventListener('click', cerrarModal);
     </script>
 </body>
 </html>
