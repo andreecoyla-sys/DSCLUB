@@ -90,7 +90,7 @@ class Producto(models.Model):
             img.thumbnail((1000, 1000), Image.Resampling.LANCZOS)
 
             buffer = BytesIO()
-            img.save(buffer, format='WEBP', quality=82, optimize=True, method=6)
+            img.save(buffer, format='WEBP', quality=82, method=4)
             buffer.seek(0)
 
             nombre_base = os.path.splitext(os.path.basename(self.imagen.name))[0]
