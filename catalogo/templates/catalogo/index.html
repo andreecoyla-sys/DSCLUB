@@ -246,7 +246,7 @@
             </button>
 
             <div class="bg-[#F4F5F7] dark:bg-[#181818] h-64 sm:h-auto sm:aspect-[4/5] flex items-center justify-center p-5 sm:p-7 transition-colors duration-300">
-                <img id="modal-img" src="" alt="" decoding="async" class="w-full h-full object-contain">
+                <img id="modal-img" src="" alt="" decoding="async" class="w-full h-full object-contain cursor-zoom-in" title="Toca para ver en pantalla completa">
             </div>
 
             <div class="p-5 sm:p-8 flex flex-col justify-between">
@@ -462,5 +462,183 @@
         })();
     </script>
     <!-- FIN NIEVE NAVIDEÑA -->
+
+    <!-- VISOR DE IMAGEN EN PANTALLA COMPLETA CON ZOOM Y ARRASTRE -->
+    <div id="image-lightbox" class="fixed inset-0 z-[100] hidden bg-black/95 backdrop-blur-sm flex items-center justify-center overflow-hidden select-none touch-none">
+        <!-- Botón cerrar -->
+        <button id="close-lightbox-btn" type="button" aria-label="Cerrar imagen"
+            class="fixed top-4 right-4 z-[120] w-11 h-11 rounded-full bg-white/15 hover:bg-white text-white hover:text-black flex items-center justify-center transition-colors cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+
+        <!-- Imagen interactiva -->
+        <img id="lightbox-img" src="" alt="Vista ampliada" draggable="false"
+            class="max-w-full max-h-[88dvh] object-contain will-change-transform cursor-grab active:cursor-grabbing">
+
+        <!-- Controles inferiores -->
+        <div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] flex items-center gap-2 bg-black/70 border border-white/15 backdrop-blur-md px-3 py-1.5 rounded-full">
+            <button id="lb-zoom-out" type="button" aria-label="Alejar"
+                class="w-9 h-9 rounded-full text-white hover:bg-white/20 text-lg font-bold flex items-center justify-center cursor-pointer">−</button>
+            <span id="lb-zoom-level" class="text-[11px] font-semibold text-white/90 min-w-[44px] text-center">100%</span>
+            <button id="lb-zoom-in" type="button" aria-label="Acercar"
+                class="w-9 h-9 rounded-full text-white hover:bg-white/20 text-lg font-bold flex items-center justify-center cursor-pointer">+</button>
+            <button id="lb-zoom-reset" type="button"
+                class="ml-1 px-2.5 h-9 rounded-full text-[10px] uppercase tracking-wider font-semibold text-white/80 hover:text-white hover:bg-white/15 cursor-pointer">Reset</button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const modalImg = document.getElementById('modal-img');
+            const lightbox = document.getElementById('image-lightbox');
+            const img = document.getElementById('lightbox-img');
+            const closeBtn = document.getElementById('close-lightbox-btn');
+            const btnIn = document.getElementById('lb-zoom-in');
+            const btnOut = document.getElementById('lb-zoom-out');
+            const btnReset = document.getElementById('lb-zoom-reset');
+            const zoomLabel = document.getElementById('lb-zoom-level');
+            if (!modalImg || !lightbox || !img) return;
+
+            let scale = 1, posX = 0, posY = 0;
+            let isDragging = false, startX = 0, startY = 0;
+            let initialPinchDist = null, initialPinchScale = 1;
+            let lastTap = 0;
+
+            function applyTransform(smooth = false) {
+                img.style.transition = smooth ? 'transform 0.2s ease' : 'none';
+                img.style.transform = `translate3d(${posX}px, ${posY}px, 0) scale(${scale})`;
+                zoomLabel.textContent = Math.round(scale * 100) + '%';
+            }
+
+            function clampPan() {
+                if (scale <= 1) {
+                    posX = 0;
+                    posY = 0;
+                    return;
+                }
+                const maxX = (window.innerWidth * (scale - 1)) / 2;
+                const maxY = (window.innerHeight * (scale - 1)) / 2;
+                posX = Math.max(-maxX, Math.min(maxX, posX));
+                posY = Math.max(-maxY, Math.min(maxY, posY));
+            }
+
+            function setZoom(newScale, smooth = true) {
+                scale = Math.max(1, Math.min(4, newScale));
+                if (scale === 1) { posX = 0; posY = 0; }
+                clampPan();
+                applyTransform(smooth);
+            }
+
+            function openLightbox() {
+                if (!modalImg.src) return;
+                img.src = modalImg.src;
+                scale = 1; posX = 0; posY = 0;
+                applyTransform(false);
+                lightbox.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLightbox() {
+                lightbox.classList.add('hidden');
+                img.src = '';
+                scale = 1; posX = 0; posY = 0;
+                document.body.style.overflow = '';
+            }
+
+            modalImg.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openLightbox();
+            });
+
+            closeBtn.addEventListener('click', closeLightbox);
+            btnIn.addEventListener('click', () => setZoom(scale + 0.5));
+            btnOut.addEventListener('click', () => setZoom(scale - 0.5));
+            btnReset.addEventListener('click', () => setZoom(1));
+
+            lightbox.addEventListener('click', (e) => {
+                if (e.target === lightbox) closeLightbox();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (lightbox.classList.contains('hidden')) return;
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === '+' || e.key === '=') setZoom(scale + 0.5);
+                if (e.key === '-') setZoom(scale - 0.5);
+            });
+
+            img.addEventListener('dblclick', (e) => {
+                e.preventDefault();
+                setZoom(scale > 1 ? 1 : 2.2);
+            });
+
+            lightbox.addEventListener('wheel', (e) => {
+                if (lightbox.classList.contains('hidden')) return;
+                e.preventDefault();
+                setZoom(scale + (e.deltaY < 0 ? 0.25 : -0.25), false);
+            }, { passive: false });
+
+            img.addEventListener('mousedown', (e) => {
+                if (scale <= 1) return;
+                isDragging = true;
+                startX = e.clientX - posX;
+                startY = e.clientY - posY;
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                posX = e.clientX - startX;
+                posY = e.clientY - startY;
+                clampPan();
+                applyTransform(false);
+            });
+            window.addEventListener('mouseup', () => { isDragging = false; });
+
+            function getDist(t1, t2) {
+                return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+            }
+
+            img.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 2) {
+                    initialPinchDist = getDist(e.touches[0], e.touches[1]);
+                    initialPinchScale = scale;
+                    isDragging = false;
+                } else if (e.touches.length === 1) {
+                    const now = Date.now();
+                    if (now - lastTap < 280) {
+                        setZoom(scale > 1 ? 1 : 2.2);
+                        lastTap = 0;
+                        return;
+                    }
+                    lastTap = now;
+                    if (scale > 1) {
+                        isDragging = true;
+                        startX = e.touches[0].clientX - posX;
+                        startY = e.touches[0].clientY - posY;
+                    }
+                }
+            }, { passive: true });
+
+            img.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 2 && initialPinchDist) {
+                    e.preventDefault();
+                    const dist = getDist(e.touches[0], e.touches[1]);
+                    setZoom(initialPinchScale * (dist / initialPinchDist), false);
+                } else if (e.touches.length === 1 && isDragging && scale > 1) {
+                    e.preventDefault();
+                    posX = e.touches[0].clientX - startX;
+                    posY = e.touches[0].clientY - startY;
+                    clampPan();
+                    applyTransform(false);
+                }
+            }, { passive: false });
+
+            img.addEventListener('touchend', (e) => {
+                if (e.touches.length < 2) initialPinchDist = null;
+                if (e.touches.length === 0) isDragging = false;
+            });
+        })();
+    </script>
+    <!-- FIN VISOR DE IMAGEN -->
 </body>
 </html>
