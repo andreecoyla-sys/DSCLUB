@@ -44,18 +44,18 @@
 
     <!-- 1. HERO PRINCIPAL ESTILO NOIRÉ (Pantalla completa en Celular y Laptop) -->
     <section id="hero-logo" class="relative w-full min-h-[calc(100dvh-26px)] lg:min-h-[calc(100dvh-28px)] flex flex-col justify-center overflow-hidden bg-neutral-100 dark:bg-[#080808] border-b border-neutral-200 dark:border-white/10 transition-colors duration-300">
-        <!-- Iluminación radial sutil -->
-        <div class="hidden dark:block absolute inset-0 bg-[radial-gradient(circle_at_50%_24%,rgba(255,255,255,0.10),transparent_58%)] lg:bg-[radial-gradient(circle_at_72%_40%,rgba(255,255,255,0.09),transparent_55%)] pointer-events-none"></div>
+        <!-- Iluminación radial sutil con toque champagne -->
+        <div class="hidden dark:block absolute inset-0 bg-[radial-gradient(circle_at_50%_24%,rgba(212,175,55,0.08),transparent_58%)] lg:bg-[radial-gradient(circle_at_72%_40%,rgba(212,175,55,0.09),transparent_55%)] pointer-events-none"></div>
 
         <div class="max-w-[1440px] w-full mx-auto px-6 sm:px-8 py-8 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-6 items-center">
             <!-- Texto -->
             <div class="order-2 lg:order-1 lg:col-span-7 z-10 text-center lg:text-left">
                 <div class="inline-flex items-center gap-2.5 sm:gap-3 mb-3 lg:mb-5">
-                    <span class="w-6 sm:w-8 h-[1px] bg-neutral-400 dark:bg-neutral-500"></span>
-                    <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] sm:tracking-[0.28em] text-neutral-500 dark:text-neutral-400">
+                    <span class="w-6 sm:w-8 h-[1px] bg-[#D4AF37]/70"></span>
+                    <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] sm:tracking-[0.28em] text-neutral-600 dark:text-[#E5C76B]">
                         Drop 2027 · DSCLUB Arequipa
                     </span>
-                    <span class="w-6 sm:w-8 h-[1px] bg-neutral-400 dark:bg-neutral-500 lg:hidden"></span>
+                    <span class="w-6 sm:w-8 h-[1px] bg-[#D4AF37]/70 lg:hidden"></span>
                 </div>
 
                 <h1 class="font-display text-[3.55rem] sm:text-7xl lg:text-8xl xl:text-[7.2rem] leading-[0.88] tracking-[0.02em] uppercase text-black dark:text-white">
@@ -80,16 +80,20 @@
                 </div>
             </div>
 
-            <!-- Logo circular XL en móvil -->
+            <!-- Logo circular XL con doble aro dorado champagne y sello 2027 integrado -->
             <div class="order-1 lg:order-2 lg:col-span-5 flex items-center justify-center lg:justify-end">
-                <div class="relative w-64 h-64 sm:w-72 sm:h-72 lg:w-full lg:h-auto lg:max-w-[440px] lg:aspect-square rounded-full bg-[#FAF8F4] dark:bg-[#121212] border-4 lg:border-[6px] border-[#D1D0CD] dark:border-white/15 shadow-[0_12px_45px_rgba(0,0,0,0.06)] dark:shadow-[0_12px_60px_rgba(255,255,255,0.05)] flex items-center justify-center p-2 sm:p-4 lg:p-10 transition-transform duration-700 hover:scale-[1.02]">
-                    <!-- INSIGNIA AÑO NUEVO 2027 MINIMALISTA (borrar después de fiestas) -->
-                    <span class="absolute -top-3 right-3 sm:-top-4 sm:right-5 lg:-top-3 lg:right-8 bg-[#D4AF37] text-black text-[10px] sm:text-xs font-extrabold tracking-[0.2em] px-3 py-1 rounded-full shadow-md rotate-[12deg] pointer-events-none select-none">
+                <div class="relative w-64 h-64 sm:w-72 sm:h-72 lg:w-full lg:h-auto lg:max-w-[440px] lg:aspect-square flex items-center justify-center group">
+                    <!-- Aro exterior metálico sutil -->
+                    <div class="absolute -inset-2.5 sm:-inset-3 rounded-full border border-[#D4AF37]/30 dark:border-[#D4AF37]/35 pointer-events-none"></div>
+                    <!-- Círculo principal -->
+                    <div class="relative w-full h-full rounded-full bg-[#FAF8F4] dark:bg-[#101010] border-2 lg:border-[3px] border-[#D4AF37]/75 dark:border-[#D4AF37]/70 shadow-[0_12px_45px_rgba(212,175,55,0.12)] dark:shadow-[0_12px_60px_rgba(212,175,55,0.10)] flex items-center justify-center p-2 sm:p-4 lg:p-10 transition-transform duration-700 group-hover:scale-[1.02]">
+                        <img src="{% static 'catalogo/logo-oficial.png' %}" alt="DSCLUB Logo"
+                             class="w-full h-auto object-contain select-none dark:invert transition-all duration-300">
+                    </div>
+                    <!-- Sello 2027 integrado en el borde inferior -->
+                    <span class="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-[#FAF8F4] dark:bg-[#080808] border border-[#D4AF37]/70 text-[#B38E22] dark:text-[#E5C76B] text-[10px] sm:text-[11px] font-bold tracking-[0.32em] pl-[0.32em] px-4 py-1 rounded-full uppercase shadow-sm select-none pointer-events-none">
                         2027
                     </span>
-                    <!-- FIN INSIGNIA -->
-                    <img src="{% static 'catalogo/logo-oficial.png' %}" alt="DSCLUB Logo"
-                         class="w-full h-auto object-contain select-none dark:invert transition-all duration-300">
                 </div>
             </div>
         </div>
@@ -481,53 +485,6 @@
         const TARIFA_PROVINCIA = Number(JSON.parse(document.getElementById('django-tarifa-provincia').textContent)) || 0;
     </script>
     <script src="{% static 'catalogo/app.js' %}"></script>
-
-    <!-- DESTELLOS AÑO NUEVO 2027 MINIMALISTA (borrar después de fiestas) -->
-    <style>
-        .confeti-contenedor {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            overflow: hidden;
-            z-index: 45;
-        }
-        .destello {
-            position: absolute;
-            top: -10px;
-            border-radius: 2px;
-            opacity: 0.7;
-            animation: caer-destello linear infinite;
-        }
-        @keyframes caer-destello {
-            0% {
-                transform: translateY(-10px) rotate(0deg);
-            }
-            100% {
-                transform: translateY(105vh) translateX(18px) rotate(360deg);
-            }
-        }
-    </style>
-    <div class="confeti-contenedor" id="confeti-2027"></div>
-    <script>
-        (function () {
-            const c = document.getElementById('confeti-2027');
-            if (!c) return;
-            const colores = ['#D4AF37', '#F5E6B3', '#C0C0C0', '#E5C158'];
-            for (let i = 0; i < 20; i++) {
-                const d = document.createElement('div');
-                d.className = 'destello';
-                const s = Math.random() * 4 + 2.5;
-                d.style.width = s + 'px';
-                d.style.height = (s * 1.4) + 'px';
-                d.style.background = colores[Math.floor(Math.random() * colores.length)];
-                d.style.left = Math.random() * 100 + '%';
-                d.style.animationDuration = (Math.random() * 6 + 7) + 's';
-                d.style.animationDelay = (Math.random() * 5) + 's';
-                c.appendChild(d);
-            }
-        })();
-    </script>
-    <!-- FIN DESTELLOS AÑO NUEVO 2027 -->
 
     <!-- VISOR DE IMAGEN EN PANTALLA COMPLETA CON ZOOM Y ARRASTRE -->
     <div id="image-lightbox" class="fixed inset-0 z-[100] hidden bg-black/95 backdrop-blur-sm flex items-center justify-center overflow-hidden select-none touch-none">
