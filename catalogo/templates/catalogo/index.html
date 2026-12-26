@@ -36,11 +36,11 @@
 </head>
 <body class="bg-white dark:bg-[#080808] text-[#111111] dark:text-[#F5F5F5] antialiased selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black transition-colors duration-300">
 
-    <!-- BANNER NAVIDAD (borrar después de fiestas) -->
-    <div id="navidad-banner" class="relative z-40 w-full bg-black dark:bg-white text-white dark:text-black text-[9px] sm:text-[11px] font-bold tracking-[0.16em] sm:tracking-[0.2em] uppercase text-center py-1.5 px-3">
-        ❄ Especial de Navidad · Envíos a todo el Perú ❄
+    <!-- BANNER AÑO NUEVO 2027 (borrar después de fiestas) -->
+    <div id="anio-nuevo-banner" class="relative z-40 w-full bg-black dark:bg-white text-white dark:text-black text-[9px] sm:text-[11px] font-bold tracking-[0.16em] sm:tracking-[0.2em] uppercase text-center py-1.5 px-3">
+        ✦ Feliz Año Nuevo 2027 · Envíos a todo el Perú ✦
     </div>
-    <!-- FIN BANNER NAVIDAD -->
+    <!-- FIN BANNER AÑO NUEVO 2027 -->
 
     <!-- 1. HERO PRINCIPAL ESTILO NOIRÉ (Pantalla completa en Celular y Laptop) -->
     <section id="hero-logo" class="relative w-full min-h-[calc(100dvh-26px)] lg:min-h-[calc(100dvh-28px)] flex flex-col justify-center overflow-hidden bg-neutral-100 dark:bg-[#080808] border-b border-neutral-200 dark:border-white/10 transition-colors duration-300">
@@ -53,7 +53,7 @@
                 <div class="inline-flex items-center gap-2.5 sm:gap-3 mb-3 lg:mb-5">
                     <span class="w-6 sm:w-8 h-[1px] bg-neutral-400 dark:bg-neutral-500"></span>
                     <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] sm:tracking-[0.28em] text-neutral-500 dark:text-neutral-400">
-                        Drop 2026 · DSCLUB Arequipa
+                        Drop 2027 · DSCLUB Arequipa
                     </span>
                     <span class="w-6 sm:w-8 h-[1px] bg-neutral-400 dark:bg-neutral-500 lg:hidden"></span>
                 </div>
@@ -83,14 +83,11 @@
             <!-- Logo circular XL en móvil -->
             <div class="order-1 lg:order-2 lg:col-span-5 flex items-center justify-center lg:justify-end">
                 <div class="relative w-64 h-64 sm:w-72 sm:h-72 lg:w-full lg:h-auto lg:max-w-[440px] lg:aspect-square rounded-full bg-[#FAF8F4] dark:bg-[#121212] border-4 lg:border-[6px] border-[#D1D0CD] dark:border-white/15 shadow-[0_12px_45px_rgba(0,0,0,0.06)] dark:shadow-[0_12px_60px_rgba(255,255,255,0.05)] flex items-center justify-center p-2 sm:p-4 lg:p-10 transition-transform duration-700 hover:scale-[1.02]">
-                    <!-- GORRITO NAVIDEÑO MINIMALISTA (borrar después de fiestas) -->
-                    <svg class="absolute -top-7 right-3 sm:-top-8 sm:right-5 lg:-top-9 lg:right-10 w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 rotate-[18deg] pointer-events-none drop-shadow-md" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M18 68C22 36 44 18 70 16C74 28 70 50 76 68H18Z" fill="#B91C1C"/>
-                        <path d="M70 16C80 18 88 28 86 40C80 34 74 30 68 28Z" fill="#991B1B"/>
-                        <circle cx="86" cy="41" r="8" fill="#F8FAFC"/>
-                        <rect x="13" y="64" width="68" height="14" rx="7" fill="#F8FAFC"/>
-                    </svg>
-                    <!-- FIN GORRITO -->
+                    <!-- INSIGNIA AÑO NUEVO 2027 MINIMALISTA (borrar después de fiestas) -->
+                    <span class="absolute -top-3 right-3 sm:-top-4 sm:right-5 lg:-top-3 lg:right-8 bg-[#D4AF37] text-black text-[10px] sm:text-xs font-extrabold tracking-[0.2em] px-3 py-1 rounded-full shadow-md rotate-[12deg] pointer-events-none select-none">
+                        2027
+                    </span>
+                    <!-- FIN INSIGNIA -->
                     <img src="{% static 'catalogo/logo-oficial.png' %}" alt="DSCLUB Logo"
                          class="w-full h-auto object-contain select-none dark:invert transition-all duration-300">
                 </div>
@@ -300,7 +297,7 @@
             </div>
         </div>
         <div class="border-t border-neutral-200/70 dark:border-white/10 py-4 text-center text-[11px] text-neutral-400">
-            © 2026 DSCLUB. Todos los derechos reservados.
+            © 2027 DSCLUB. Todos los derechos reservados.
         </div>
     </footer>
 
@@ -485,42 +482,44 @@
     </script>
     <script src="{% static 'catalogo/app.js' %}"></script>
 
-    <!-- NIEVE NAVIDEÑA MINIMALISTA (borrar después de fiestas) -->
+    <!-- DESTELLOS AÑO NUEVO 2027 MINIMALISTA (borrar después de fiestas) -->
     <style>
-        .nieve-contenedor {
+        .confeti-contenedor {
             position: fixed;
             inset: 0;
             pointer-events: none;
             overflow: hidden;
             z-index: 45;
         }
-        .copo {
+        .destello {
             position: absolute;
             top: -10px;
-            border-radius: 50%;
-            background: rgba(160, 160, 160, 0.45);
-            animation: caer-nieve linear infinite;
+            border-radius: 2px;
+            opacity: 0.7;
+            animation: caer-destello linear infinite;
         }
-        .dark .copo {
-            background: rgba(255, 255, 255, 0.55);
-        }
-        @keyframes caer-nieve {
-            to {
-                transform: translateY(105vh) translateX(18px);
+        @keyframes caer-destello {
+            0% {
+                transform: translateY(-10px) rotate(0deg);
+            }
+            100% {
+                transform: translateY(105vh) translateX(18px) rotate(360deg);
             }
         }
     </style>
-    <div class="nieve-contenedor" id="nieve-dsclub"></div>
+    <div class="confeti-contenedor" id="confeti-2027"></div>
     <script>
         (function () {
-            const c = document.getElementById('nieve-dsclub');
+            const c = document.getElementById('confeti-2027');
             if (!c) return;
-            for (let i = 0; i < 24; i++) {
+            const colores = ['#D4AF37', '#F5E6B3', '#C0C0C0', '#E5C158'];
+            for (let i = 0; i < 20; i++) {
                 const d = document.createElement('div');
-                d.className = 'copo';
-                const s = Math.random() * 3.5 + 2;
+                d.className = 'destello';
+                const s = Math.random() * 4 + 2.5;
                 d.style.width = s + 'px';
-                d.style.height = s + 'px';
+                d.style.height = (s * 1.4) + 'px';
+                d.style.background = colores[Math.floor(Math.random() * colores.length)];
                 d.style.left = Math.random() * 100 + '%';
                 d.style.animationDuration = (Math.random() * 6 + 7) + 's';
                 d.style.animationDelay = (Math.random() * 5) + 's';
@@ -528,7 +527,7 @@
             }
         })();
     </script>
-    <!-- FIN NIEVE NAVIDEÑA -->
+    <!-- FIN DESTELLOS AÑO NUEVO 2027 -->
 
     <!-- VISOR DE IMAGEN EN PANTALLA COMPLETA CON ZOOM Y ARRASTRE -->
     <div id="image-lightbox" class="fixed inset-0 z-[100] hidden bg-black/95 backdrop-blur-sm flex items-center justify-center overflow-hidden select-none touch-none">
@@ -690,8 +689,8 @@
                     setZoom(initialPinchScale * (dist / initialPinchDist), false);
                 } else if (e.touches.length === 1 && isDragging && scale > 1) {
                     e.preventDefault();
-                    posX = e.touches[0].clientX - startX;
-                    posY = e.touches[0].clientY - startY;
+                    posX = e.touches[0].clientX - posX;
+                    posY = e.touches[0].clientY - posY;
                     clampPan();
                     applyTransform(false);
                 }
