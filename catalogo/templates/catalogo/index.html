@@ -37,7 +37,7 @@
 <body class="bg-white dark:bg-[#080808] text-[#111111] dark:text-[#F5F5F5] antialiased selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black transition-colors duration-300">
 
     <!-- BANNER AÑO NUEVO 2027 (borrar después de fiestas) -->
-    <div id="anio-nuevo-banner" class="relative z-40 w-full bg-black dark:bg-white text-white dark:text-black text-[9px] sm:text-[11px] font-bold tracking-[0.16em] sm:tracking-[0.2em] uppercase text-center py-1.5 px-3">
+    <div id="anio-nuevo-banner" class="relative z-40 w-full bg-black dark:bg-[#111111] border-b border-[#D4AF37]/30 text-[#E5C76B] text-[9px] sm:text-[11px] font-bold tracking-[0.16em] sm:tracking-[0.2em] uppercase text-center py-1.5 px-3">
         ✦ Feliz Año Nuevo 2027 · Envíos a todo el Perú ✦
     </div>
     <!-- FIN BANNER AÑO NUEVO 2027 -->
@@ -45,22 +45,30 @@
     <!-- 1. HERO PRINCIPAL ESTILO NOIRÉ (Pantalla completa en Celular y Laptop) -->
     <section id="hero-logo" class="relative w-full min-h-[calc(100dvh-26px)] lg:min-h-[calc(100dvh-28px)] flex flex-col justify-center overflow-hidden bg-neutral-100 dark:bg-[#080808] border-b border-neutral-200 dark:border-white/10 transition-colors duration-300">
         <!-- Iluminación radial sutil con toque champagne -->
-        <div class="hidden dark:block absolute inset-0 bg-[radial-gradient(circle_at_50%_24%,rgba(212,175,55,0.08),transparent_58%)] lg:bg-[radial-gradient(circle_at_72%_40%,rgba(212,175,55,0.09),transparent_55%)] pointer-events-none"></div>
+        <div class="hidden dark:block absolute inset-0 bg-[radial-gradient(circle_at_50%_24%,rgba(212,175,55,0.12),transparent_58%)] lg:bg-[radial-gradient(circle_at_72%_46%,rgba(212,175,55,0.14),transparent_52%)] pointer-events-none"></div>
 
-        <div class="max-w-[1440px] w-full mx-auto px-6 sm:px-8 py-8 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-6 items-center">
+        <div class="max-w-[1440px] w-full mx-auto px-6 sm:px-8 py-8 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
             <!-- Texto -->
             <div class="order-2 lg:order-1 lg:col-span-7 z-10 text-center lg:text-left">
-                <div class="inline-flex items-center gap-2.5 sm:gap-3 mb-3 lg:mb-5">
+                <div class="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3 mb-3 lg:mb-5">
                     <span class="w-6 sm:w-8 h-[1px] bg-[#D4AF37]/70"></span>
                     <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] sm:tracking-[0.28em] text-neutral-600 dark:text-[#E5C76B]">
                         Drop 2027 · DSCLUB Arequipa
                     </span>
-                    <span class="w-6 sm:w-8 h-[1px] bg-[#D4AF37]/70 lg:hidden"></span>
+                    <span class="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#C8A236] via-[#E5C76B] to-[#C8A236] px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-[0.14em] text-black shadow-sm">
+                        ✦ New Year Special
+                    </span>
                 </div>
 
-                <h1 class="font-display text-[3.55rem] sm:text-7xl lg:text-8xl xl:text-[7.2rem] leading-[0.88] tracking-[0.02em] uppercase text-black dark:text-white">
-                    DOMINA<br>TU ESTILO
-                </h1>
+                <div class="flex flex-col lg:flex-row lg:items-end justify-center lg:justify-start gap-3 lg:gap-4">
+                    <h1 class="font-display text-[3.55rem] sm:text-7xl lg:text-8xl xl:text-[7.2rem] leading-[0.88] tracking-[0.02em] uppercase text-black dark:text-white">
+                        DOMINA<br>TU ESTILO
+                    </h1>
+                    <!-- Etiqueta lateral Año Nuevo 2027 -->
+                    <span class="inline-flex self-center lg:self-end lg:mb-4 items-center gap-1.5 border border-[#D4AF37]/60 bg-black/5 dark:bg-black/60 text-[#9A7A1E] dark:text-[#E5C76B] px-3.5 py-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] -rotate-[4deg] shadow-sm whitespace-nowrap">
+                        ✦ Año Nuevo 2027 ✦
+                    </span>
+                </div>
 
                 <p class="mt-4 lg:mt-6 text-[11px] sm:text-sm uppercase tracking-[0.16em] sm:tracking-[0.22em] text-neutral-600 dark:text-neutral-400 max-w-[320px] sm:max-w-lg mx-auto lg:mx-0 leading-relaxed">
                     Streetwear oversize · Stock limitado<br>
@@ -80,20 +88,68 @@
                 </div>
             </div>
 
-            <!-- Logo circular XL con doble aro dorado champagne y sello 2027 integrado -->
+            <!-- Emblema circular Año Nuevo 2027 -->
             <div class="order-1 lg:order-2 lg:col-span-5 flex items-center justify-center lg:justify-end">
-                <div class="relative w-64 h-64 sm:w-72 sm:h-72 lg:w-full lg:h-auto lg:max-w-[440px] lg:aspect-square flex items-center justify-center group">
-                    <!-- Aro exterior metálico sutil -->
-                    <div class="absolute -inset-2.5 sm:-inset-3 rounded-full border border-[#D4AF37]/30 dark:border-[#D4AF37]/35 pointer-events-none"></div>
-                    <!-- Círculo principal -->
-                    <div class="relative w-full h-full rounded-full bg-[#FAF8F4] dark:bg-[#101010] border-2 lg:border-[3px] border-[#D4AF37]/75 dark:border-[#D4AF37]/70 shadow-[0_12px_45px_rgba(212,175,55,0.12)] dark:shadow-[0_12px_60px_rgba(212,175,55,0.10)] flex items-center justify-center p-2 sm:p-4 lg:p-10 transition-transform duration-700 group-hover:scale-[1.02]">
+                <div class="relative w-[300px] h-[300px] sm:w-[360px] sm:h-[360px] lg:w-[440px] lg:h-[440px] flex items-center justify-center group">
+                    <!-- Marco SVG con textos curvos dorados -->
+                    <svg viewBox="0 0 400 400" class="absolute inset-0 w-full h-full pointer-events-none select-none" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="goldRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#B88E26"/>
+                                <stop offset="50%" stop-color="#F3DF9A"/>
+                                <stop offset="100%" stop-color="#A67C1E"/>
+                            </linearGradient>
+                            <!-- Rutas circulares para texto -->
+                            <path id="topArc" d="M 65,200 A 135,135 0 1,1 335,200"/>
+                            <path id="leftArc" d="M 190,362 A 162,162 0 0,1 62,128"/>
+                            <path id="rightArc" d="M 338,128 A 162,162 0 0,1 210,362"/>
+                        </defs>
+
+                        <!-- Aros dorados concéntricos -->
+                        <circle cx="200" cy="200" r="146" fill="none" stroke="url(#goldRingGrad)" stroke-width="2" opacity="0.65"/>
+                        <circle cx="200" cy="200" r="134" fill="none" stroke="url(#goldRingGrad)" stroke-width="3.5" opacity="0.95"/>
+
+                        <!-- Destellos pequeños de 4 puntas -->
+                        <g fill="#E5C76B" opacity="0.9">
+                            <path d="M90 105 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/>
+                            <path d="M310 105 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/>
+                            <path d="M74 135 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/>
+                            <path d="M326 135 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/>
+                            <path d="M108 310 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z"/>
+                            <path d="M292 310 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z"/>
+                        </g>
+
+                        <!-- Texto superior curvo -->
+                        <text fill="#E5C76B" font-family="Inter, sans-serif" font-size="18" font-weight="700" letter-spacing="3.2">
+                            <textPath href="#topArc" startOffset="50%" text-anchor="middle">
+                                FELIZ AÑO NUEVO
+                            </textPath>
+                        </text>
+
+                        <!-- Textos laterales curvos -->
+                        <text fill="#D4AF37" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" letter-spacing="2.2" opacity="0.9">
+                            <textPath href="#leftArc" startOffset="50%" text-anchor="middle">
+                                DSCLUB · EST. 2027 · AREQUIPA
+                            </textPath>
+                        </text>
+                        <text fill="#D4AF37" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" letter-spacing="2.2" opacity="0.9">
+                            <textPath href="#rightArc" startOffset="50%" text-anchor="middle">
+                                DSCLUB · EST. 2027 · AREQUIPA
+                            </textPath>
+                        </text>
+                    </svg>
+
+                    <!-- Círculo interior con el logo -->
+                    <div class="relative w-[64%] h-[64%] rounded-full bg-[#FAF8F4] dark:bg-[#0D0D0D] border-2 border-[#D4AF37]/75 shadow-[0_12px_45px_rgba(212,175,55,0.14)] flex items-center justify-center p-3 sm:p-5 lg:p-7 transition-transform duration-700 group-hover:scale-[1.03]">
                         <img src="{% static 'catalogo/logo-oficial.png' %}" alt="DSCLUB Logo"
                              class="w-full h-auto object-contain select-none dark:invert transition-all duration-300">
                     </div>
-                    <!-- Sello 2027 integrado en el borde inferior -->
-                    <span class="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-[#FAF8F4] dark:bg-[#080808] border border-[#D4AF37]/70 text-[#B38E22] dark:text-[#E5C76B] text-[10px] sm:text-[11px] font-bold tracking-[0.32em] pl-[0.32em] px-4 py-1 rounded-full uppercase shadow-sm select-none pointer-events-none">
-                        2027
-                    </span>
+
+                    <!-- Placa inferior Año Nuevo 2027 -->
+                    <div class="absolute bottom-3 sm:bottom-5 lg:bottom-7 left-1/2 -translate-x-1/2 bg-[#FAF8F4] dark:bg-[#111111] border border-[#D4AF37] px-5 sm:px-6 py-1.5 rounded-full shadow-[0_6px_20px_rgba(0,0,0,0.45)] text-center select-none pointer-events-none">
+                        <span class="block text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.26em] text-[#B38E22] dark:text-[#E5C76B] leading-none">Año Nuevo</span>
+                        <span class="block font-display text-lg sm:text-xl lg:text-2xl tracking-[0.12em] text-black dark:text-[#F3DF9A] leading-tight mt-0.5">✦ 2027 ✦</span>
+                    </div>
                 </div>
             </div>
         </div>
